@@ -16,9 +16,9 @@ const Navbar = () => {
                   alt="Real Estate Logo"
                   className="w-20 h-10 object-contain"
                 />
-                <h1 className="text-xl font-bold text-gray-800">
+                <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600 }} className="text-xs text-gray-900">
                     Real Estate
-                </h1>
+                  </h1>
             </div>
             {/* Nav Links */}
             <ul className="hidden md:flex items-center gap-8 text-gray-500 font-medium">

@@ -1,3 +1,4 @@
+import img from "../../assets/images/Homepage/img.png";
 export default function Hero() {
   return (
     <section className="bg-white py-16 px-6">
@@ -63,7 +64,7 @@ export default function Hero() {
         {/* Right Image */}
         <div className="flex-1 w-full">
           <img
-            src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80"
+            src={img}
             alt="Modern Villa with Pool"
             className="w-full rounded-2xl object-cover shadow-xl"
             style={{ maxHeight: "380px" }}
