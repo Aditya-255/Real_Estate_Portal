@@ -1,19 +1,26 @@
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
-import Home from '../Pages/Home_Pages/Home'
-import Top_Offers from '../Pages/offers/Top_Offers'
-import Explore from '../Pages/explore/Explore'
-import About_Us from '../Pages/about/About_Us'
-import Contact_Us from '../Pages/contact/Contact_Us'
+import Home from '../Pages/Home'
+import TopOffers from '../Pages/Top_Offers'
+import ExplorePage from '../Pages/explorePage'
+import About_Us from '../Pages/About_Us'
+import ContactPage from '../Pages/contactPage'
+import EditProfile from '../Pages/Editprofile'
+
 
 const Approutes = () => {
   return (
     <Routes>
       <Route path='/' element={<Home/>}/>
-      <Route path='/top_offers' element={<Top_Offers/>}/>
-      <Route path='/explore' element={<Explore/>}/>
+      <Route path='/top_offers' element={<TopOffers/>}/>
+      <Route path='/explore' element={<ExplorePage/>}/>
       <Route path='/about_us' element={<About_Us/>}/>
-      <Route path='/contact_us' element={<Contact_Us/>}/>
+      <Route path='/contact_us' element={<ContactPage/>}/>
+
+
+      {/* profile */}
+
+      <Route path="/edit-profile" element={<EditProfile/>} />
     </Routes>
   )
 }
