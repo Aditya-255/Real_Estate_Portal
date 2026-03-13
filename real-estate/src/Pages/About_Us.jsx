@@ -1,8 +1,8 @@
-import Navbar from "../../components/Navbar/Navbar";
-import Footer from "../../components/Footer/Footer";
-import AboutHero from "./AboutHero";
-import StatsSection from "./StatsSection";
-import HowItWorks from "./HowItWorks";
+import Navbar from "../components/Navbar/Navbar";
+import Footer from "../components/Footer/Footer";
+import AboutHero from "../components/about/AboutHero";
+import StatsSection from "../components/about/StatsSection";
+import HowItWorks from "../components/about/HowItWorks";
 
 export default function About_Us() {
   return (
