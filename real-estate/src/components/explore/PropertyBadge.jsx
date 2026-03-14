@@ -4,9 +4,9 @@ const PropertyBadge = ({ type }) => {
   return (
     <span
       className="text-white text-[12px] font-semibold font-[Poppins] px-3 py-1 rounded-full"
-      style={{ backgroundColor: isRent ? "#10AC84" : "#FBBF24" }}
+      style={{ backgroundColor: isRent ? "#FBBF24" : "#10AC84" }}
     >
-      {isRent ? "For Rent" : "For Sale"}
+      {isRent ? "Rent" : "Sale"}
     </span>
   );
 };

@@ -40,7 +40,7 @@ const PropertyCard = ({ property }) => {
         </h3>
 
         <p className="text-lg font-bold font-[Poppins] mb-1" style={{ color: "#10AC84" }}>
-          ₹ {price.toLocaleString("en-IN")}
+          ₹ {price.toLocaleString("en-IN")}{listingType === "rent" ? "/mo" : ""}
         </p>
 
         <div className="flex items-center gap-1 mb-4">

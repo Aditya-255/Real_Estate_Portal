@@ -6,6 +6,7 @@ export const PROPERTIES_DATA = [
     price: 3200000,
     location: "Navrangpura, Ahmedabad",
     listingType: "sale",
+    // status: "Active",
     image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80",
   },
   {
@@ -14,6 +15,7 @@ export const PROPERTIES_DATA = [
     price: 4950000,
     location: "Vastrapur, Ahmedabad",
     listingType: "rent",
+    // status: "Active",
     image: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80",
   },
   {
@@ -22,6 +24,7 @@ export const PROPERTIES_DATA = [
     price: 3900000,
     location: "Satellite, Ahmedabad",
     listingType: "sale",
+    // status: "Sold",
     image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80",
   },
   {
@@ -30,6 +33,7 @@ export const PROPERTIES_DATA = [
     price: 3150000,
     location: "Bodaldev, Ahmedabad",
     listingType: "rent",
+    // status: "Sold",
     image: "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=600&q=80",
   },
   {
@@ -38,6 +42,7 @@ export const PROPERTIES_DATA = [
     price: 4500000,
     location: "Prahladnagar, Ahmedabad",
     listingType: "sale",
+    // status: "Active",
     image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&q=80",
   },
   {
@@ -46,6 +51,7 @@ export const PROPERTIES_DATA = [
     price: 4750000,
     location: "Thaltej, Ahmedabad",
     listingType: "rent",
+    // status: "Active",
     image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80",
   },
   {
@@ -54,6 +60,7 @@ export const PROPERTIES_DATA = [
     price: 2800000,
     location: "Maninagar, Ahmedabad",
     listingType: "sale",
+    // status: "Active",
     image: "https://images.unsplash.com/photo-1598228723793-52759bba239c?w=600&q=80",
   },
   {
@@ -62,6 +69,7 @@ export const PROPERTIES_DATA = [
     price: 3850000,
     location: "Jodhpur, Ahmedabad",
     listingType: "rent",
+    // status: "Sold",
     image: "https://images.unsplash.com/photo-1559767949-0faa5c7e9992?w=600&q=80",
   },
   {
@@ -70,6 +78,7 @@ export const PROPERTIES_DATA = [
     price: 4500000,
     location: "Shela, Ahmedabad",
     listingType: "sale",
+    // status: "Active",
     image: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80",
   },
   {
@@ -78,8 +87,10 @@ export const PROPERTIES_DATA = [
     price: 4500000,
     location: "Shela, Ahmedabad",
     listingType: "sale",
+    // status: "Active",
     image: "https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=600&q=80",
   },
 ];
 
-export const TOTAL_COUNT = 1452;
+
+export const PROPERTY_COUNT = PROPERTIES_DATA.length;

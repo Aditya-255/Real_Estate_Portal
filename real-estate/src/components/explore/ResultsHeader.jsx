@@ -18,7 +18,9 @@ const ResultsHeader = ({ count, sortValue, onSortChange }) => {
           <option value="default">Default</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
-          <option value="newest">Newest First</option>
+          {/* <option value="newest">Newest First</option> */}
+          <option value="for-rent">For Rent</option>
+          <option value="for-sale">For Sell</option>
         </select>
       </div>
     </div>
