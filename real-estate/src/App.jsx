@@ -1,12 +1,12 @@
 import './App.css'
-import Navbar from './components/Navbar/Navbar'
+
+import Approutes from './routes/Approutes'
 
 function App() {
 
   return (
     <>
-      <Navbar/>
-
+      <Approutes/>
     </>
   )
 }
