@@ -6,27 +6,30 @@ const Navbar = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   return (
     <div>
-      <nav className="w-full bg-white border-b border-gray-300 shadow-sm">
-        <div className="max-w-7xl mx-auto px-2 flex items-center justify-between h-16">
+      <nav className="w-full bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16">
 
           {/* Logo */}
-          <div className='flex items-center gap-1'>
+          <div className="flex items-center gap-2">
             <img
               src={logo}
               alt="Real Estate Logo"
-              className="w-13 h-9 object-contain"
+              className="w-10 h-10 object-contain"
             />
             <span
-              style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600 }}
-              className="text-3xl font-semibold text-gray-900 whitespace-nowrap px-2"
+              style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: '1.4rem' }}
+              className="text-gray-900 whitespace-nowrap"
             >
               Real Estate
             </span>
           </div>
 
           {/* Nav Links */}
-          <div className="flex items-center gap-4">
-            <ul className="flex items-center gap-7 text-gray-500 font-medium">
+          <div className="flex items-center gap-6">
+            <ul
+              style={{ fontFamily: "'DM Sans', sans-serif" }}
+              className="flex items-center gap-7 text-gray-500 font-medium text-sm"
+            >
               <li><Link to="/" className="hover:text-teal-600">Home</Link></li>
               <li><Link to="/top_offers" className="hover:text-teal-600">Top Offers</Link></li>
               <li><Link to="/explore" className="hover:text-teal-600">Explore</Link></li>
@@ -34,15 +37,18 @@ const Navbar = () => {
               <li><Link to="/contact_us" className="hover:text-teal-600">Contact Us</Link></li>
             </ul>
 
-
-           {/* Right Side Buttons */}
-          
             {!isLoggedIn ? (
               <>
-                <button className="border-2 border-teal-600 text-teal-600 px-3 py-1.5 text-shadow-md rounded-md hover:bg-teal-50 transition">
+                <button
+                  style={{ fontFamily: "'DM Sans', sans-serif" }}
+                  className="border-2 border-teal-600 text-teal-600 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-teal-50 transition"
+                >
                   Login
                 </button>
-                <button className="bg-teal-600 text-white px-3 py-1.5 text-shadow-md rounded-md hover:bg-teal-700 transition">
+                <button
+                  style={{ fontFamily: "'DM Sans', sans-serif" }}
+                  className="bg-teal-600 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-teal-700 transition"
+                >
                   Sign Up
                 </button>
               </>
@@ -58,7 +64,7 @@ const Navbar = () => {
         </div>
       </nav>
     </div>
-  )
-}
+  );
+};
 
 export default Navbar
