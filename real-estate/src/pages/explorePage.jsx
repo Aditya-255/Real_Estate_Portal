@@ -3,11 +3,7 @@ import SearchBar from "../components/explore/SearchBar";
 import ResultsHeader from "../components/explore/ResultsHeader";
 import PropertyGrid from "../components/explore/PropertyGrid";
 import ShowMoreButton from "../components/explore/ShowMoreButton";
-import { PROPERTIES_DATA, TOTAL_COUNT } from "../data/propertiesData";
-
-// Import your Navbar and Footer here:
-// import Navbar from "../components/Navbar";
-// import Footer from "../components/Footer";
+import { PROPERTIES_DATA, PROPERTY_COUNT } from "../data/propertiesData";
 
 const ITEMS_PER_PAGE = 9;
 
@@ -20,6 +16,8 @@ const ExplorePage = () => {
     const data = [...PROPERTIES_DATA];
     if (sortValue === "price-asc") return data.sort((a, b) => a.price - b.price);
     if (sortValue === "price-desc") return data.sort((a, b) => b.price - a.price);
+    if (sortValue === "for-sale") return data.filter((p) => p.listingType === "sale");
+    if (sortValue === "for-rent") return data.filter((p) => p.listingType === 'rent');
     return data;
   };
 
@@ -36,7 +34,6 @@ const ExplorePage = () => {
 
   const handleSearch = (filters) => {
     console.log("Search filters:", filters);
-    // TODO: Connect to your API/filter logic
   };
 
   return (
@@ -61,7 +58,7 @@ const ExplorePage = () => {
 
         {/* Results Header */}
         <ResultsHeader
-          count={TOTAL_COUNT}
+          count={PROPERTY_COUNT}
           sortValue={sortValue}
           onSortChange={setSortValue}
         />
