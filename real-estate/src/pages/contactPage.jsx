@@ -3,11 +3,14 @@ import ContactForm from "../components/contact_us/ContactForm";
 import ContactHero from "../components/contact_us/ContactHero";
 import ContactInfo from "../components/contact_us/ContactInfo";
 import ContactMap from "../components/contact_us/ContactMap";
+import Footer from "../components/Footer/Footer";
+import Navbar from "../components/Navbar/Navbar";
 
 
 const ContactPage = () => {
   return (
     <div className="bg-[#f4faf8] min-h-screen" style={{ fontFamily: "'Poppins', sans-serif" }}>
+      <Navbar/>
       <ContactHero />
       <ContactCards />
 
@@ -24,6 +27,7 @@ const ContactPage = () => {
       </section>
 
       <ContactMap />
+      <Footer/>
     </div>
   );
 };
