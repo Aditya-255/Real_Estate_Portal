@@ -122,4 +122,12 @@
       .auth-form-section { padding: 2rem 1.5rem; }
       .auth-title { font-size: 1.6rem; }
     }
-  
+  .input-error {
+  border-color: #dc3545 !important;
+}
+
+.text-danger {
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+}
