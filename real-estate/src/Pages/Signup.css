@@ -131,3 +131,23 @@
   margin-top: 4px;
   display: block;
 }
+/* Forgot password link */
+
+.forgot-link {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+}
+
+.forgot-link a {
+  font-size: 13px;
+  color: var(--primary-dark);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.forgot-link a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}

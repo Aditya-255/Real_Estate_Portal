@@ -1,49 +1,69 @@
-import "./Signup.css";
-import LoginForm from "../components/auth/LoginForm";
+import { useForm } from "react-hook-form";
+import InputField from "./InputField";
 
-function Login() {
+function LoginForm() {
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors }
+  } = useForm({
+    mode: "onBlur"
+  });
+
+  const onSubmit = (data) => {
+    console.log("Login Data:", data);
+  };
+
   return (
-    <>
-      <button
-        className="back-btn"
-        onClick={() => window.history.back()}
-        title="Go Back"
-      >
-        <i className="fas fa-arrow-left"></i>
+    <form
+      className="auth-form"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+    >
+
+      <InputField
+        icon="fa-envelope"
+        type="email"
+        placeholder="Enter your email address"
+        register={register("email", {
+          required: "Email is required",
+          pattern: {
+            value: /^\S+@\S+\.\S+$/,
+            message: "Enter a valid email address"
+          }
+        })}
+        error={errors.email}
+      />
+
+      <InputField
+        icon="fa-lock"
+        type="password"
+        placeholder="Enter your password"
+        register={register("password", {
+          required: "Password is required",
+          minLength: {
+            value: 6,
+            message: "Password must be at least 6 characters"
+          }
+        })}
+        error={errors.password}
+      />
+
+      <div className="forgot-link">
+        <a href="/forgot-password">Forgot Password?</a>
+      </div>
+
+      <button type="submit" className="auth-btn">
+        Login
       </button>
 
-      <main className="auth-page">
-        <div className="auth-container">
+      <p className="auth-switch">
+        Don't have an account? <a href="/signup">Sign up for free</a>
+      </p>
 
-          <section className="auth-form-section">
-
-            <a href="/home" className="site-logo">
-              <img src="/assets/images/Logo.svg" alt="RealEstate Logo" />
-              <span>Real<em>Estate</em></span>
-            </a>
-
-            <h1 className="auth-title">Welcome Back</h1>
-            <p className="auth-subtitle">
-              Login to your account to continue
-            </p>
-
-            <LoginForm />
-
-          </section>
-
-          <aside className="auth-image-section">
-            <div className="pattern-overlay"></div>
-
-            <img
-              src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=85"
-              alt="Building"
-            />
-          </aside>
-
-        </div>
-      </main>
-    </>
+    </form>
   );
 }
 
-export default Login;
+export default LoginForm;
