@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "../assets/css/Favorites.css";
 import FavoriteGrid from "../components/favorites/FavoriteGrid";
 import { FAVORITES_DATA } from "../data/favoritesData";
 
