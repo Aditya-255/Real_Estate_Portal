@@ -1,3 +1,4 @@
+import Login from "./Pages/Login";
 import Signup from "./Pages/Signup";
 
 function App() {
@@ -5,7 +6,7 @@ function App() {
 
   return (
     <>
- <Signup />
+ <Login/>
     </>
   )
 }
