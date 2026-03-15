@@ -1,4 +1,4 @@
-import "./Signup.css";
+import "../assets/css/Signup.css";
 import LoginForm from "../components/auth/LoginForm";
 
 function Login() {

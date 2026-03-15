@@ -2,11 +2,27 @@ import { useState } from "react";
 
 const ImageUpload = () => {
 
-  const [images, setImages] = useState([]);
+  const [selectedFiles, setSelectedFiles] = useState([]);
 
-  const handleChange = (e) => {
+  const handleFileChange = (e) => {
     const files = Array.from(e.target.files);
-    setImages([...images, ...files]);
+    setSelectedFiles((prev) => [...prev, ...files]);
+  };
+
+  const removeImage = (index) => {
+    const updated = [...selectedFiles];
+    updated.splice(index, 1);
+    setSelectedFiles(updated);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer.files);
+    setSelectedFiles((prev) => [...prev, ...files]);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
   };
 
   return (
@@ -16,26 +32,51 @@ const ImageUpload = () => {
         <i className="fas fa-images"></i> Property Images
       </div>
 
-      <input
-        type="file"
-        multiple
-        className="form-control"
-        onChange={handleChange}
-      />
+      <div
+        className="upload-zone"
+        onDrop={handleDrop}
+        onDragOver={handleDragOver}
+      >
 
-      <div className="d-flex flex-wrap gap-2 mt-3">
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          onChange={handleFileChange}
+        />
 
-        {images.map((img, i) => (
-          <img
-            key={i}
-            src={URL.createObjectURL(img)}
-            style={{
-              width: "90px",
-              height: "70px",
-              objectFit: "cover",
-              borderRadius: "8px"
-            }}
-          />
+        <i className="fas fa-cloud-upload-alt"></i>
+
+        <p className="mt-2">
+          Drag & drop images here, or <span>browse files</span>
+        </p>
+
+        <p style={{ fontSize: "12px", marginTop: "4px" }}>
+          JPG, PNG, WEBP — multiple allowed
+        </p>
+
+      </div>
+
+      {/* Preview Grid */}
+      <div id="previewGrid">
+
+        {selectedFiles.map((file, index) => (
+          <div className="preview-thumb" key={index}>
+
+            <img
+              src={URL.createObjectURL(file)}
+              alt="preview"
+            />
+
+            <button
+              type="button"
+              className="remove-img"
+              onClick={() => removeImage(index)}
+            >
+              <i className="fas fa-times"></i>
+            </button>
+
+          </div>
         ))}
 
       </div>

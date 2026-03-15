@@ -1,16 +1,17 @@
 const DescriptionSection = ({ register }) => {
   return (
-    <div className="scard">
+    <div className="scard fu fu5">
 
       <div className="scard-title">
         <i className="fas fa-align-left"></i> Description
       </div>
 
       <textarea
-        rows="4"
         className="form-control"
+        rows="4"
+        placeholder="Describe your property — highlights, surroundings, special features..."
         {...register("description")}
-      ></textarea>
+      />
 
     </div>
   );

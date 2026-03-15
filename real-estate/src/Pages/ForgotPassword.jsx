@@ -1,4 +1,4 @@
-import "./Signup.css";
+import "../assets/css/Signup.css";
 import ForgotPasswordForm from "../components/auth/ForgotPasswordForm";
 
 function ForgotPassword() {

@@ -143,3 +143,7 @@
     .fu4 { animation-delay: .22s; }
     .fu5 { animation-delay: .28s; }
     .fu6 { animation-delay: .34s; }
+html, body, #root {
+  height: 100%;
+  background: #f8f9fa;
+}
