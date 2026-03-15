@@ -7,7 +7,7 @@ function App() {
 
   return (
     <>
- <ForgotPassword/>
+ <ListProperty/>
     </>
   )
 }

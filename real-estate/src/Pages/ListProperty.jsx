@@ -1,10 +1,11 @@
 import { useForm } from "react-hook-form";
-import BasicInfo from "../components/listProperty/BasicInfo";
-import LocationSection from "../components/listProperty/LocationSection";
-import PropertyDetails from "../components/listProperty/PropertyDetails";
-import DescriptionSection from "../components/listProperty/DescriptionSection";
-import ImageUpload from "../components/listProperty/ImageUpload";
-import SubmitButton from "../components/listProperty/SubmitButton";
+import "../assets/css/ListProperty.css";
+import BasicInfo from "./components/listProperty/BasicInfo";
+import LocationSection from "./components/listProperty/LocationSection";
+import PropertyDetails from "./components/listProperty/PropertyDetails";
+import DescriptionSection from "./components/listProperty/DescriptionSection";
+import ImageUpload from "./components/listProperty/ImageUpload";
+import SubmitButton from "./components/listProperty/SubmitButton";
 
 const ListProperty = () => {
 
