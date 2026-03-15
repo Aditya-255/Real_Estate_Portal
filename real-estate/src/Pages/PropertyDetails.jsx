@@ -1,84 +1,73 @@
-import { useState } from "react";
 import "../assets/css/PropertyDetails.css";
-
 import { PROPERTY_DETAILS } from "../data/propertyDetailsData";
 
-import PropertyCarousel from "../components/propertyDetails/PropertyCarousel";
+import ImageCarousel from "../components/propertyDetails/ImageCarousel";
+import PropertyInfo from "../components/propertyDetails/PropertyInfo";
 import PropertyStats from "../components/propertyDetails/PropertyStats";
 import PropertyFeatures from "../components/propertyDetails/PropertyFeatures";
+import PropertyMap from "../components/propertyDetails/PropertyMap";
 import ContactOwner from "../components/propertyDetails/ContactOwner";
 
 const PropertyDetails = () => {
 
   const property = PROPERTY_DETAILS;
-  const [wishlisted, setWishlisted] = useState(false);
 
   return (
-    <div className="container py-4" style={{ maxWidth: "1160px" }}>
 
-      {/* Page Header */}
-      <div className="d-flex align-items-center gap-3 mb-4">
-        <button className="back-btn" onClick={() => window.history.back()}>
-          <i className="fas fa-arrow-left"></i>
-        </button>
+    <div className="property-details-page">
 
-        <div>
-          <h1 className="page-title">Property Details</h1>
-          <p className="page-sub">{property.title}</p>
+      <div className="container py-4" style={{ maxWidth: "1160px" }}>
+
+        {/* Page Heading */}
+        <div className="page-head">
+
+          <button
+            className="back-btn"
+            onClick={() => window.history.back()}
+            title="Go Back"
+          >
+            <i className="fas fa-arrow-left"></i>
+          </button>
+
+          <div className="page-text">
+            <h1 className="page-title">Property Details</h1>
+            <p className="page-sub">{property.title}</p>
+          </div>
+
         </div>
-      </div>
 
-      <div className="row g-4">
 
-        {/* LEFT */}
-        <div className="col-lg-8">
+        <div className="row g-4 align-items-start">
 
-          <PropertyCarousel
-            images={property.images}
-            wishlisted={wishlisted}
-            setWishlisted={setWishlisted}
-          />
+          {/* LEFT SIDE */}
+          <div className="col-lg-8">
 
-          <div className="mb-4">
+            <ImageCarousel images={property.images} />
 
-            <div className="d-flex gap-2 mb-2">
-              <span className="pill pill-rent">
-                <i className="fas fa-tag"></i> Rent
-              </span>
+            <PropertyInfo property={property} />
 
-              <span className="pill pill-active">
-                <i className="fas fa-circle"></i> {property.status}
-              </span>
-            </div>
+            <PropertyStats property={property} />
 
-            <h2 className="prop-title-lg">{property.title}</h2>
+            <PropertyFeatures property={property} />
 
-            <p className="prop-location">
-              <i className="fas fa-map-marker-alt"></i>
-              {property.location}
-            </p>
-
-            <div className="price-tag">
-              ₹ {property.price.toLocaleString()}
-              <small> / month</small>
-            </div>
+            <PropertyMap mapUrl={property.mapUrl} />
 
           </div>
 
-          <PropertyStats property={property} />
 
-          <PropertyFeatures property={property} />
+          {/* RIGHT SIDEBAR */}
+          <div className="col-lg-4">
 
-        </div>
+            <ContactOwner owner={property.owner} />
 
-        {/* RIGHT SIDEBAR */}
-        <div className="col-lg-4">
-          <ContactOwner owner={property.owner} />
+          </div>
+
         </div>
 
       </div>
 
     </div>
+
   );
 };
 

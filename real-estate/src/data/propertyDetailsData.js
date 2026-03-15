@@ -3,12 +3,14 @@ export const PROPERTY_DETAILS = {
   title: "2 BHK Flat in Navrangpura",
   location: "Navrangpura, Ahmedabad",
   price: 15000,
-  type: "rent",
   status: "Active",
+  type: "rent",
+
   beds: 2,
   baths: 2,
   area: 1100,
   age: 5,
+
   propertyType: "Flat",
   furnishing: "Semi-Furnished",
   facing: "East Facing",
@@ -23,7 +25,9 @@ export const PROPERTY_DETAILS = {
     "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1000&q=80",
     "https://images.unsplash.com/photo-1615529328331-f8917597711f?w=1000&q=80"
   ],
-
+  
+  mapUrl:
+"https://www.google.com/maps?q=Navrangpura,Ahmedabad&output=embed",
   owner: {
     name: "Rahul Sharma",
     email: "rahul@gmail.com",

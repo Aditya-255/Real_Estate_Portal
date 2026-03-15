@@ -3,13 +3,14 @@ import Login from "./Pages/Login";
 import Signup from "./Pages/Signup";
 import ListProperty from "./Pages/ListProperty";
 import Favorites from "./Pages/Favorites";
+import PropertyDetails from "./Pages/PropertyDetails";
 
 function App() {
   
 
   return (
     <>
- <Favorites/>
+ <PropertyDetails/>
     </>
   )
 }
