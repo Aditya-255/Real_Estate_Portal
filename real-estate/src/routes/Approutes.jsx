@@ -6,6 +6,7 @@ import ExplorePage from '../Pages/explorePage'
 import About_Us from '../Pages/About_Us'
 import ContactPage from '../Pages/contactPage'
 import EditProfile from '../Pages/Editprofile'
+import Profile from '../Pages/Profile'
 
 
 const Approutes = () => {
@@ -19,7 +20,7 @@ const Approutes = () => {
 
 
       {/* profile */}
-
+      <Route path="/profile" element={<Profile />} /> 
       <Route path="/edit-profile" element={<EditProfile/>} />
     </Routes>
   )

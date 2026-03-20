@@ -4,6 +4,8 @@ import ResultsHeader from "../components/explore/ResultsHeader";
 import PropertyGrid from "../components/explore/PropertyGrid";
 import ShowMoreButton from "../components/explore/ShowMoreButton";
 import { PROPERTIES_DATA, PROPERTY_COUNT } from "../data/propertiesData";
+import Navbar from "../components/Navbar/Navbar";
+import Footer from "../components/Footer/Footer";
 
 const ITEMS_PER_PAGE = 9;
 
@@ -38,8 +40,8 @@ const ExplorePage = () => {
 
   return (
     <div className="min-h-screen font-[Poppins]" style={{ backgroundColor: "#F5F7FA" }}>
-      {/* <Navbar /> */}
-
+      <Navbar/>
+      
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Page Header */}
         <div className="mb-6">
@@ -72,7 +74,7 @@ const ExplorePage = () => {
         )}
       </main>
 
-      {/* <Footer /> */}
+      <Footer />
     </div>
   );
 };
