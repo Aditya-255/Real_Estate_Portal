@@ -1,12 +1,10 @@
 import FavoriteCard from "./FavoriteCard";
 
 const FavoriteGrid = ({ favorites, removeFavorite, viewProperty }) => {
-
   return (
-    <div className="row g-4">
-
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {favorites.map((property) => (
-        <div className="col-lg-4 col-md-6" key={property.id}>
+        <div key={property.id}>
           <FavoriteCard
             property={property}
             removeFavorite={removeFavorite}
@@ -14,7 +12,6 @@ const FavoriteGrid = ({ favorites, removeFavorite, viewProperty }) => {
           />
         </div>
       ))}
-
     </div>
   );
 };

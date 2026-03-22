@@ -2,25 +2,18 @@ import { useForm } from "react-hook-form";
 import InputField from "./InputField";
 
 function LoginForm() {
-
   const {
     register,
     handleSubmit,
     formState: { errors }
-  } = useForm({
-    mode: "onBlur"
-  });
+  } = useForm({ mode: "onBlur" });
 
   const onSubmit = (data) => {
     console.log("Login Data:", data);
   };
 
   return (
-    <form
-      className="auth-form"
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-    >
+    <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)} noValidate>
 
       <InputField
         icon="fa-envelope"
@@ -50,16 +43,30 @@ function LoginForm() {
         error={errors.password}
       />
 
-      <div className="forgot-link">
-        <a href="/forgot-password">Forgot Password?</a>
+      <div className="flex justify-end -mt-1">
+        
+        <a  href="/forgot-password"
+          className="text-[13px] text-[#10ac84] font-medium no-underline transition-colors duration-200 hover:text-[#1dd1a1] hover:underline"
+        >
+          Forgot Password?
+        </a>
       </div>
 
-      <button type="submit" className="auth-btn">
+      <button
+        type="submit"
+        className="w-full bg-gradient-to-br from-[#1dd1a1] to-[#10ac84] text-white border-none rounded-[10px] py-[13px] font-semibold text-[15px] font-[Poppins] cursor-pointer transition-all duration-200 shadow-[0_5px_16px_rgba(29,209,161,0.35)] mt-1 hover:opacity-90 hover:-translate-y-px"
+      >
         Login
       </button>
 
-      <p className="auth-switch">
-        Don't have an account? <a href="/signup">Sign up for free</a>
+      <p className="text-center text-[13.5px] text-[#636e72] mt-1">
+        Don't have an account?{" "}
+        
+        <a  href="/signup"
+          className="text-[#10ac84] font-semibold no-underline transition-colors duration-200 hover:text-[#1dd1a1] hover:underline"
+        >
+          Sign up for free
+        </a>
       </p>
 
     </form>
