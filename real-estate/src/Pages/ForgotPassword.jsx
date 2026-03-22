@@ -1,5 +1,5 @@
 import ForgotPasswordForm from "../components/auth/ForgotPasswordForm";
-
+import logoSrc from "../assets/images/Logo.svg";
 function ForgotPassword() {
   return (
     <>
@@ -16,12 +16,7 @@ function ForgotPassword() {
 
           <section className="flex-1 px-12 py-14 flex flex-col justify-center max-[900px]:px-8 max-[576px]:px-6">
 
-            <a href="/home" className="flex items-center gap-2.5 no-underline mb-8">
-              <img src="/assets/images/Logo.svg" alt="RealEstate Logo" className="w-9 h-9 object-contain" />
-              <span className="text-[1.3rem] font-bold text-[#2d3436] font-[Poppins]">
-                Real<em className="text-[#1dd1a1] not-italic">Estate</em>
-              </span>
-            </a>
+         
 
             <h1 className="font-[Merriweather] text-[1.9rem] font-bold text-[#2d3436] mb-1.5 max-[576px]:text-[1.6rem]">
               Forgot Your Password?
@@ -31,6 +26,15 @@ function ForgotPassword() {
             </p>
 
             <ForgotPasswordForm />
+             <div className="flex justify-center">
+              <a href="/home" className="mb-8">
+                <img 
+                  src={logoSrc} 
+                  alt="RealEstate Logo" 
+                  className="w-35 h-auto object-contain"
+                />
+              </a>
+            </div>
           </section>
 
           <aside className="flex-1 relative bg-gradient-to-br from-[rgba(29,209,161,0.12)] to-[rgba(16,172,132,0.12)] flex items-center justify-center overflow-hidden max-[900px]:hidden">
