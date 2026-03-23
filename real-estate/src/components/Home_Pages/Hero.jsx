@@ -26,43 +26,7 @@ export default function Hero() {
           >
             We provide a complete service for the sale, purchase or rental of
             real estate. We have been operating in Gujarat for more than 15 years.
-          </p>
-
-          {/* Search Bar */}
-          <div className="flex items-center bg-white shadow-2xl rounded-xl p-2 max-w-md border border-gray-100">
-            <div className="flex-1 flex items-center gap-2 px-3">
-              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Search by location"
-                style={{ fontFamily: "'DM Sans', sans-serif" }}
-                className="flex-1 text-sm text-gray-600 outline-none bg-transparent placeholder-gray-400"
-              />
-            </div>
-            <div className="border-l border-gray-200 px-3">
-              <select
-                style={{ fontFamily: "'DM Sans', sans-serif" }}
-                className="text-sm text-gray-600 outline-none bg-transparent cursor-pointer"
-              >
-                <option>Property type</option>
-                <option>Villa</option>
-                <option>Apartment</option>
-                <option>House</option>
-                <option>Commercial</option>
-              </select>
-            </div>
-            <button
-              style={{ fontFamily: "'DM Sans', sans-serif" }}
-              className="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg flex items-center gap-2 transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
-              </svg>
-              Search
-            </button>
-          </div>
+          </p>  
         </div>
 
         {/* Right Image */}

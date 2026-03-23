@@ -1,7 +1,12 @@
 import { FaUser, FaEnvelope, FaPhone, FaCalendarAlt } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { Link , useNavigate } from "react-router-dom";
 
-const ProfileBanner = ({ user }) => {
+const ProfileBanner = ({ user , handleLogout}) => {
+  const navigate=useNavigate()
+  const onLogout = () => {
+    localStorage.removeItem('isLoggedIn');  // clear login state
+    handleLogout();                          // call parent to update isLoggedIn state
+  };
   return (
     <div className="relative bg-white">
       {/* Green side panels + center content */}
@@ -22,7 +27,7 @@ const ProfileBanner = ({ user }) => {
           </div>
 
           {/* Name */}
-          <h2 className="font-playfair text-2xl font-bold text-gray-900 mb-4">{user.name}</h2>
+          <h2 className="font-playfair text-2xl font-bold text-gray-900 mb-4">{user.firstName} {user.lastName}</h2>
 
           {/* Contact Info */}
           <div className="flex flex-wrap justify-center gap-6 text-gray-500 text-sm mb-5">
@@ -53,7 +58,8 @@ const ProfileBanner = ({ user }) => {
 
           {/* Action Buttons */}
           <div className="flex gap-3 flex-wrap justify-center">
-            <button className="bg-[#2ec4a9] hover:bg-[#26a891] text-white font-semibold px-5 py-2 rounded-full transition text-sm">
+            <button onClick={()=>navigate('/property-listing')}
+            className="bg-[#2ec4a9] hover:bg-[#26a891] text-white font-semibold px-5 py-2 rounded-full transition text-sm">
               Add Property
             </button>
             <Link to="/edit-profile">
@@ -61,7 +67,8 @@ const ProfileBanner = ({ user }) => {
                 Edit Profile
               </button>
             </Link>
-            <button className="border-2 border-red-400 text-red-400 hover:bg-red-50 font-semibold px-5 py-2 rounded-full transition text-sm">
+            <button onClick={onLogout}
+            className="border-2 border-red-400 text-red-400 hover:bg-red-50 font-semibold px-5 py-2 rounded-full transition text-sm">
               Logout
             </button>
           </div>

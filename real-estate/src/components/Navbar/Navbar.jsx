@@ -1,9 +1,34 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import logo from "./logos/Logo.jpg";
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import ProfileMenu from './ProfileMenu'; // adjust path as needed
 
 const Navbar = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    localStorage.getItem('isLoggedIn') === 'true'
+  );
+  const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef(null);
+  const navigate = useNavigate();
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setShowMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('isLoggedIn');
+    setIsLoggedIn(false);
+    setShowMenu(false);
+    navigate('/');
+  };
+
   return (
     <div>
       <nav className="w-full bg-white border-b border-gray-200 shadow-sm">
@@ -40,12 +65,14 @@ const Navbar = () => {
             {!isLoggedIn ? (
               <>
                 <button
+                  onClick={() => navigate('/login')}
                   style={{ fontFamily: "'DM Sans', sans-serif" }}
                   className="border-2 border-teal-600 text-teal-600 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-teal-50 transition"
                 >
                   Login
                 </button>
                 <button
+                  onClick={() => navigate('/signup')}
                   style={{ fontFamily: "'DM Sans', sans-serif" }}
                   className="bg-teal-600 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-teal-700 transition"
                 >
@@ -53,11 +80,18 @@ const Navbar = () => {
                 </button>
               </>
             ) : (
-              <img
-                src="https://i.pravatar.cc/40"
-                alt="profile"
-                className="w-8 h-8 rounded-full"
-              />
+              /* Profile Icon + Dropdown */
+              <div className="relative" ref={menuRef}>
+                <img
+                  src="https://i.pravatar.cc/40"
+                  alt="profile"
+                  onClick={() => setShowMenu((prev) => !prev)}
+                  className="w-9 h-9 rounded-full cursor-pointer hover:ring-2 hover:ring-teal-500 transition"
+                />
+                {showMenu && (
+                  <ProfileMenu handleLogout={handleLogout} />
+                )}
+              </div>
             )}
           </div>
 
@@ -67,4 +101,4 @@ const Navbar = () => {
   );
 };
 
-export default Navbar
+export default Navbar;
