@@ -1,16 +1,12 @@
-import ForgotPassword from "./Pages/ForgotPassword";
-import Login from "./Pages/Login";
-import Signup from "./Pages/Signup";
-import ListProperty from "./Pages/ListProperty";
-import Favorites from "./Pages/Favorites";
-import PropertyDetails from "./Pages/PropertyDetails";
+import './App.css'
+
+import Approutes from './routes/Approutes'
 
 function App() {
-  
 
   return (
     <>
-<ForgotPassword></ForgotPassword>
+      <Approutes/>
     </>
   )
 }

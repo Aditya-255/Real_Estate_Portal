@@ -1,6 +1,7 @@
 import { useState } from "react";
 import FavoriteGrid from "../components/favorites/FavoriteGrid";
 import { FAVORITES_DATA } from "../data/favoritesData";
+import Navbar from "../components/Navbar/Navbar";
 
 const Favorites = () => {
   const [favorites, setFavorites] = useState(FAVORITES_DATA);

@@ -1,5 +1,6 @@
 import { useForm } from "react-hook-form";
 import InputField from "./InputField";
+import { useNavigate } from "react-router-dom";
 
 function LoginForm() {
   const {
@@ -10,6 +11,15 @@ function LoginForm() {
 
   const onSubmit = (data) => {
     console.log("Login Data:", data);
+
+    // ✅ Simulate login success
+    localStorage.setItem("isLoggedIn", "true");
+
+    // 🔥 Notify Navbar to update instantly
+    window.dispatchEvent(new Event("loginStatusChanged"));
+
+    // ✅ Redirect to home
+    navigate("/");
   };
 
   return (
