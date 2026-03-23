@@ -17,7 +17,7 @@ const Sidebar = ({ activePage}) => {
       <div className="flex items-center gap-3 h-17 px-6 py-5 border-b border-white/10">
         <Home size={26} className="text-[#1DD1A1]" />
         <span className="text-white text-lg font-bold tracking-wide">
-          Real Estate
+          Real Estate    
         </span>
       </div>
 
