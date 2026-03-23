@@ -1,7 +1,9 @@
 import { useForm } from "react-hook-form";
 import InputField from "./InputField";
+import { useNavigate } from "react-router-dom";
 
 function LoginForm() {
+  const navigate = useNavigate();
 
   const {
     register,
@@ -13,14 +15,19 @@ function LoginForm() {
 
   const onSubmit = (data) => {
     console.log("Login Data:", data);
+
+    // ✅ Simulate login success
+    localStorage.setItem("isLoggedIn", "true");
+
+    // 🔥 Notify Navbar to update instantly
+    window.dispatchEvent(new Event("loginStatusChanged"));
+
+    // ✅ Redirect to home
+    navigate("/");
   };
 
   return (
-    <form
-      className="auth-form"
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-    >
+    <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
 
       <InputField
         icon="fa-envelope"

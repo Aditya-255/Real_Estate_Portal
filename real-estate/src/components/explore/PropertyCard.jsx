@@ -1,11 +1,12 @@
 import { useState } from "react";
 import PropertyBadge from "./PropertyBadge";
 import { Heart , MapPin , Eye } from "lucide-react";
+import {  useNavigate } from "react-router-dom";
 
 const PropertyCard = ({ property }) => {
   const [liked, setLiked] = useState(false);
   const { id, title, price, location, image, listingType } = property; 
-
+  const navigate=useNavigate();
   return (
     <div className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-150 flex flex-col">
       {/* Image */}
@@ -50,6 +51,7 @@ const PropertyCard = ({ property }) => {
 
         {/* View Details Button */}
         <button
+          onClick={()=> navigate("/property-details")}
           className="mt-auto w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold font-[Poppins] transition-all duration-200 hover:opacity-80 active:scale-95"
           style={{ backgroundColor: "rgba(29,209,161,0.10)", color: "#10AC84" }}
         >

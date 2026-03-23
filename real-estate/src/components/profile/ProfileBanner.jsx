@@ -1,7 +1,9 @@
 import { FaUser, FaEnvelope, FaPhone, FaCalendarAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const ProfileBanner = ({ user }) => {
+  const navigate = useNavigate();
   return (
     <div className="relative bg-white">
       {/* Green side panels + center content */}
@@ -53,15 +55,27 @@ const ProfileBanner = ({ user }) => {
 
           {/* Action Buttons */}
           <div className="flex gap-3 flex-wrap justify-center">
-            <button className="bg-[#2ec4a9] hover:bg-[#26a891] text-white font-semibold px-5 py-2 rounded-full transition text-sm">
+            <button
+              onClick={() => navigate("/list-property")}
+              className="bg-[#2ec4a9] hover:bg-[#26a891] text-white font-semibold px-5 py-2 rounded-full transition text-sm"
+            >
               Add Property
             </button>
-            <Link to="/edit-profile">
-              <button className="border-2 border-[#2ec4a9] text-[#2ec4a9] hover:bg-teal-50 font-semibold px-5 py-2 rounded-full transition text-sm">
-                Edit Profile
-              </button>
-            </Link>
-            <button className="border-2 border-red-400 text-red-400 hover:bg-red-50 font-semibold px-5 py-2 rounded-full transition text-sm">
+
+            <button
+              onClick={() => navigate("/edit-profile")}
+              className="border-2 border-[#2ec4a9] text-[#2ec4a9] hover:bg-teal-50 font-semibold px-5 py-2 rounded-full transition text-sm"
+            >
+              Edit Profile
+            </button>
+
+            <button
+              onClick={() => {
+                localStorage.removeItem("isLoggedIn");   // ✅ logout logic
+                navigate("/login");                      // ✅ redirect
+              }}
+              className="border-2 border-red-400 text-red-400 hover:bg-red-50 font-semibold px-5 py-2 rounded-full transition text-sm"
+            >
               Logout
             </button>
           </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import "../assets/css/Favorites.css";
 import FavoriteGrid from "../components/favorites/FavoriteGrid";
 import { FAVORITES_DATA } from "../data/favoritesData";
+import Navbar from "../components/Navbar/Navbar";
 
 const Favorites = () => {
 
@@ -17,13 +18,12 @@ const Favorites = () => {
 
   return (
     <div className="container py-4" style={{ maxWidth: "1160px" }}>
+      
 
-      <div className="page-head">
-        <button className="back-btn" onClick={() => window.history.back()}>
-          <i className="fas fa-arrow-left"></i>
-        </button>
+      <div className="page-head flex flex-col items-center justify-center">
+        <Navbar/>
 
-        <div>
+        <div className="flex flex-col items-start justify-start">
           <h1>My Favorites</h1>
           <p>All the properties you have marked as favorite</p>
         </div>
