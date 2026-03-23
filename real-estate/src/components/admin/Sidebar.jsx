@@ -1,12 +1,13 @@
 import { LayoutDashboard, Users, Building2, LogOut, Home } from "lucide-react";
-
+import { useNavigate } from "react-router-dom";
 const navItems = [
-  { icon: <LayoutDashboard size={18} />, label: "Dashboard", key: "dashboard" },
-  { icon: <Users size={18} />, label: "Users", key: "users" },
-  { icon: <Building2 size={18} />, label: "Properties", key: "properties" },
+  { icon: <LayoutDashboard size={18} />, label: "Dashboard", key: "/admin-dashboard" },
+  { icon: <Users size={18} />, label: "Users", key: "/user-page" },
+  { icon: <Building2 size={18} />, label: "Properties", key: "/property-page" },
 ];
 
-const Sidebar = ({ activePage, onNavigate }) => {
+const Sidebar = ({ activePage}) => {
+  const navigate = useNavigate();
   return (
     <aside
       className="w-60 min-h-screen bg-[#1A2E3B] flex flex-col fixed left-0 top-0 bottom-0 z-20"
@@ -31,7 +32,7 @@ const Sidebar = ({ activePage, onNavigate }) => {
             return (
               <li key={item.key}>
                 <button
-                  onClick={() => onNavigate(item.key)}
+                  onClick={() => navigate(item.key)}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors duration-150 ${
                     isActive
                       ? "bg-[#1DD1A11A] text-[#1DD1A1]"
