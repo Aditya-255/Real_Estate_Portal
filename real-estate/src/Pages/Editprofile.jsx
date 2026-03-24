@@ -1,26 +1,27 @@
 import { useState } from "react";
+
+import { Link } from "react-router-dom";
 import ProfileHeader from "../components/edit_profile/Profileheader";
 import PersonalInformation from "../components/edit_profile/Personalinformation ";
 import AddressInformation from "../components/edit_profile/Addressinformation ";
 import ChangePassword from "../components/edit_profile/Changepassword";
 import FormActions from "../components/edit_profile/Formactions ";
-
 const EditProfile = () => {
   const [personalData, setPersonalData] = useState({
-    firstName: "John",
-    lastName: "Smith",
-    email: "john.smith@email.com",
-    phone: "+1 (555) 123-4567",
+    firstName: "Aditya",
+    lastName: "Dodiya",
+    email: "adi@email.com",
+    phone: "9876543210",
     dob: "1990-05-15",
     gender: "Male",
   });
 
   const [addressData, setAddressData] = useState({
-    street: "123 Main Street, Apt 4B",
-    city: "New York",
-    state: "NY",
-    zip: "10001",
-    country: "United States",
+    street: "Radha Meeera Park",
+    city: "Rajkot",
+    state: "Gujarat",
+    zip: "360004",
+    country: "India",
   });
 
   const handlePersonalChange = (e) => {
@@ -50,8 +51,12 @@ const EditProfile = () => {
       {/* Top Header Banner */}
       <div className="bg-[#2ec4a9] py-8 px-20">
         <p className="text-white text-sm mb-1 opacity-80">
-          Home &gt; Profile &gt; <span className="font-semibold">Edit Profile</span>
-        </p>
+            <Link to="/" className="hover:underline">Home</Link>
+            {" > "}
+            <Link to="/profile" className="hover:underline">Profile</Link>
+            {" > "}
+            <span className="font-semibold">Edit Profile</span>
+          </p>
         <h1 className="text-3xl font-extrabold text-white">Edit Profile</h1>
         <p className="text-white text-sm mt-1 opacity-80">
           Update your personal information and preferences

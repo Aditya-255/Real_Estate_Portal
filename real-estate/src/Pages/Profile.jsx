@@ -57,9 +57,10 @@ const defaultProperties = [
 ];
 
 const userProfile = {
-  name: "John Doe",
-  email: "john.doe@email.com",
-  phone: "+1 (555) 123-4567",
+  firstName: "Aditya",
+  lastName: "Dodiya",
+  email: "adi@email.com",
+  phone: "9876543210",
   memberSince: "Jan 2022",
   avatar: null,
   propertiesListed: 12,
