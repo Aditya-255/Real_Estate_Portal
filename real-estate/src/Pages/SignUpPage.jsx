@@ -5,6 +5,12 @@ import PrimaryButton from "../components/auth/PrimaryButton";
 import { useNavigate } from 'react-router-dom';
 export default function SignUpPage() {
   const navigate = useNavigate();
+
+  const handleLogin = () => {
+    localStorage.setItem('isLoggedIn', 'true');
+    navigate('/');
+  };
+
   return (
 
     <AuthLayout
@@ -28,7 +34,7 @@ export default function SignUpPage() {
       </div>
 
       {/* Create Account Button */}
-      <PrimaryButton label="Create Account" />
+      <PrimaryButton label="Create Account"  onClick={handleLogin}  />
 
       {/* Login Link */}
       <p className="text-center text-sm text-gray-500 mt-5 font-[Poppins]">
