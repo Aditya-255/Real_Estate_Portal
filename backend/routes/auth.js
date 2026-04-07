@@ -61,7 +61,59 @@ router.post("/signup", async (req, res) => {
   }
 });
 
+// ──────────────────────────────────────────
+// POST /api/auth/login
+// ──────────────────────────────────────────
+router.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
 
+    // 1. Validation
+    if (!email || !password) {
+      return res.status(400).json({ message: "All fields required" });
+    }
+
+    // 2. Find user
+    const result = await pool.query(
+      "SELECT * FROM users WHERE email = $1",
+      [email.toLowerCase()]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(400).json({ message: "User not found" });
+    }
+
+    const user = result.rows[0];
+
+    // 3. Compare hashed password ✅
+    const isMatch = await bcrypt.compare(password, user.password_hash);
+
+    if (!isMatch) {
+      return res.status(400).json({ message: "Invalid password" });
+    }
+
+    // 4. Generate JWT (same as signup)
+    const token = jwt.sign(
+      { id: user.id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    // 5. Success response
+    res.json({
+      token,
+      user: {
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+      },
+    });
+
+  } catch (err) {
+    console.error("🔥 LOGIN ERROR:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
 // ──────────────────────────────────────────
 // GET /api/auth/me  (protected route test)

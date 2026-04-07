@@ -36,19 +36,41 @@ export default function LoginPage() {
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
-  const handleLogin = (event) => {
-    event.preventDefault();
-    const nextErrors = validate();
-    setErrors(nextErrors);
+  const handleLogin = async (event) => {
+  event.preventDefault();
+  const nextErrors = validate();
+  setErrors(nextErrors);
+  if (Object.keys(nextErrors).length > 0) return;
 
-    if (Object.keys(nextErrors).length > 0) {
+  try {
+    const response = await fetch("http://localhost:5000/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: formData.email,
+        password: formData.password,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      setErrors({ general: data.message });
       return;
     }
 
-    localStorage.setItem('isLoggedIn', 'true');
-    alert('Logged in successfully!');
-    navigate('/');
-  };
+    // Store token & user info
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+
+    alert(`Welcome back, ${data.user.full_name}!`);
+    navigate("/");
+
+  // eslint-disable-next-line no-unused-vars
+  } catch (err) { 
+    setErrors({ general: "Server error. Please try again." });
+  }
+};
 
   return (
     <AuthLayout
@@ -101,6 +123,9 @@ export default function LoginPage() {
         {/* Login Button */}
         <PrimaryButton label="Login" type="submit" />
       </form>
+      {errors.general && (
+        <p className="text-red-500 text-sm text-center mb-3">{errors.general}</p>
+      )}
 
       {/* Sign Up Link */}
       <p className="text-center text-sm text-gray-500 mt-5 font-[Poppins]">
