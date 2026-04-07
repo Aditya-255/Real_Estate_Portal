@@ -50,18 +50,46 @@ export default function SignUpPage() {
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const nextErrors = validate();
-    setErrors(nextErrors);
+  const handleSubmit = async (event) => {
+  event.preventDefault();
 
-    if (Object.keys(nextErrors).length > 0) {
+  const nextErrors = validate();
+  setErrors(nextErrors);
+
+  if (Object.keys(nextErrors).length > 0) return;
+
+  try {
+    console.log("🔥 Signup button clicked");
+
+    const response = await fetch("http://localhost:5000/api/auth/signup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        full_name: formData.fullName, // ✅ IMPORTANT mapping
+        email: formData.email,
+        password: formData.password,
+      }),
+    });
+
+    const data = await response.json();
+
+    console.log("Signup Response:", data);
+
+    if (!response.ok) {
+      setErrors({ general: data.message || "Signup failed" });
       return;
     }
 
     alert("Account created successfully!");
     navigate("/login");
-  };
+
+  } catch (err) {
+    console.error("Signup Error:", err);
+    setErrors({ general: "Server error. Please try again." });
+  }
+};
   return (
 
     <AuthLayout
@@ -120,6 +148,12 @@ export default function SignUpPage() {
         {/* Create Account Button */}
         <PrimaryButton label="Create Account" type="submit" />
       </form>
+
+      {errors.general && (
+  <p className="text-red-500 text-sm text-center mb-3">
+    {errors.general}
+  </p>
+)}
 
       {/* Login Link */}
       <p className="text-center text-sm text-gray-500 mt-5 font-[Poppins]">
