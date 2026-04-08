@@ -62,17 +62,45 @@ const ContactForm = () => {
     return nextErrors;
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const nextErrors = validate();
-    setErrors(nextErrors);
+  const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (Object.keys(nextErrors).length > 0) {
-      return;
-    }
+  const nextErrors = validate();
+  setErrors(nextErrors);
 
-    alert("Message sent! We'll get back to you shortly.");
-  };
+  if (Object.keys(nextErrors).length > 0) return;
+
+  try {
+    // 🔥 SEND DATA TO BACKEND
+    const response = await fetch("http://localhost:5000/api/contact", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(form),
+    });
+
+    const data = await response.json();
+
+    console.log("Response:", data);
+
+    alert("Message saved in database!");
+
+    // ✅ CLEAR FORM
+    setForm({
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      subject: "",
+      message: "",
+    });
+
+  } catch (err) {
+    console.error("Error:", err);
+    alert("Error saving message");
+  }
+};
 
   const inputClass =
     "w-full border border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-[#10AC84] focus:ring-1 focus:ring-[#10AC84] transition-colors bg-white";

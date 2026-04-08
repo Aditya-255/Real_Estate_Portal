@@ -20,10 +20,10 @@ const PersonalInformation = ({ formData, onChange, errors = {} }) => {
       <p className="text-sm text-gray-400 mb-6">Update your personal details</p>
 
       {/* Row 1: First Name + Last Name */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 gap-4 mb-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            First Name <span className="text-red-500">*</span>
+            Full Name <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -34,20 +34,6 @@ const PersonalInformation = ({ formData, onChange, errors = {} }) => {
               className={getFieldClass("firstName")}
           />
             {errors.firstName ? <p className="text-xs text-red-600 mt-1">{errors.firstName}</p> : null}
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Last Name <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            name="lastName"
-            value={formData.lastName}
-            onChange={onChange}
-            placeholder="Smith"
-              className={getFieldClass("lastName")}
-          />
-            {errors.lastName ? <p className="text-xs text-red-600 mt-1">{errors.lastName}</p> : null}
         </div>
       </div>
 
