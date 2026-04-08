@@ -7,6 +7,8 @@ const ProfileBanner = ({ user , handleLogout}) => {
     localStorage.removeItem('isLoggedIn');  // clear login state
     handleLogout();                          // call parent to update isLoggedIn state
   };
+
+  const fullName = user?.full_name || "User";
   return (
     <div className="relative bg-white">
       {/* Green side panels + center content */}
@@ -27,7 +29,7 @@ const ProfileBanner = ({ user , handleLogout}) => {
           </div>
 
           {/* Name */}
-          <h2 className="font-playfair text-2xl font-bold text-gray-900 mb-4">{user.firstName} {user.lastName}</h2>
+          <h2 className="font-playfair text-2xl font-bold text-gray-900 mb-4">{fullName}</h2>
 
           {/* Contact Info */}
           <div className="flex flex-wrap justify-center gap-6 text-gray-500 text-sm mb-5">
