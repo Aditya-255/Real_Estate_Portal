@@ -82,8 +82,18 @@ export default function SignUpPage() {
       return;
     }
 
-    alert("Account created successfully!");
-    navigate("/login");
+    // ✅ SAVE LOGIN STATE
+      localStorage.setItem("isLoggedIn", "true");
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      // optional token (if backend sends)
+      localStorage.setItem("token", data.token);
+
+      // alert
+      alert("Account created successfully!");
+
+      // 🔥 reload so navbar updates
+      window.location.href = "/";
 
   } catch (err) {
     console.error("Signup Error:", err);
@@ -159,7 +169,7 @@ export default function SignUpPage() {
       <p className="text-center text-sm text-gray-500 mt-5 font-[Poppins]">
         Already have an account?{" "}
         <button
-          onClick={()=>navigate('/login')}
+          onClick={()=>navigate('/')}
           className="font-semibold hover:underline"
           style={{ color: "#10AC84" }}
         >

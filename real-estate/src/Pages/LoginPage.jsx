@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 
 export default function LoginPage() {
+
+  
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: "",
@@ -60,11 +62,15 @@ export default function LoginPage() {
     }
 
     // Store token & user info
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
+    // Store token & user info
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("isLoggedIn", "true"); // ✅ ADD THIS LINE
 
-    alert(`Welcome back, ${data.user.full_name}!`);
-    navigate("/");
+      alert(`Welcome back, ${data.user.full_name}!`);
+
+      // refresh page to update navbar
+      window.location.href = "/";
 
   // eslint-disable-next-line no-unused-vars
   } catch (err) { 
