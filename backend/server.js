@@ -14,6 +14,11 @@ app.use("/api", require("./routes/contact"));
 // Routes
 app.use("/api/auth", require("./routes/auth"));
 
+const propertyRoutes = require("./routes/property");
+
+// USE ROUTE
+app.use("/api/property", propertyRoutes);
+
 // Health check
 app.get("/", (req, res) => res.send("🏠 Real Estate API is running"));
 

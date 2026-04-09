@@ -26,14 +26,14 @@ router.post("/signup", async (req, res) => {
     const password_hash = await bcrypt.hash(password, 10);
 
     const result = await pool.query(
-      "INSERT INTO users (full_name, email, password_hash) VALUES ($1,$2,$3) RETURNING id, full_name, email, created_at",
+      "INSERT INTO users (full_name, email, password_hash) VALUES ($1,$2,$3) RETURNING user_id, full_name, email, created_at",
       [full_name, normalizedEmail, password_hash]
     );
 
     const user = result.rows[0];
 
     const token = jwt.sign(
-      { id: user.id, email: user.email },
+      { user_id: user.user_id, email: user.email },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
@@ -45,7 +45,7 @@ router.post("/signup", async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 
-  console.log("USER ID:", req.user.id);
+  console.log("USER ID:", req.user?.user_id);
 });
 
 // LOGIN
@@ -71,7 +71,7 @@ router.post("/login", async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: user.id, email: user.email },
+      { user_id: user.user_id, email: user.email },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
@@ -79,7 +79,7 @@ router.post("/login", async (req, res) => {
     res.json({
       token,
       user: {
-        id: user.id,
+        user_id: user.user_id,
         full_name: user.full_name,
         email: user.email,
       },
@@ -92,9 +92,11 @@ router.post("/login", async (req, res) => {
 
 // GET PROFILE
 router.get("/me", require("../middleware/authMiddleware"), async (req, res) => {
+  const userId = req.user.user_id ?? req.user.id;
+
   const result = await pool.query(
-    "SELECT id, full_name, email, created_at FROM users WHERE id=$1",
-    [req.user.id]
+    "SELECT user_id, full_name, email, created_at, phone, avatar FROM users WHERE user_id=$1",
+    [userId]
   );
 
   res.json({ user: result.rows[0] });

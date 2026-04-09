@@ -88,17 +88,57 @@ export default function PropertyListingPage() {
     return nextErrors;
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const nextErrors = validate();
-    setErrors(nextErrors);
+  const handleSubmit = async (event) => {
+  event.preventDefault();
 
-    if (Object.keys(nextErrors).length > 0) {
+  const nextErrors = validate();
+  setErrors(nextErrors);
+
+  if (Object.keys(nextErrors).length > 0) return;
+    const token = localStorage.getItem("token");
+
+  if (!token) {
+    alert("Please login first ❌");
+    return;
+  }
+
+  try {
+    const response = await fetch("http://localhost:5000/api/property/add", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        ...formData,
+        images: images.map((file) => file.name),
+      }),
+    });
+
+    const raw = await response.text();
+    let data = {};
+
+    if (raw) {
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        data = { message: raw };
+      }
+    }
+
+    if (response.ok) {
+      alert("Property saved in database ✅");
+      console.log(data);
       return;
     }
 
-    alert("Property submitted successfully!");
-  };
+    console.log("ERROR RESPONSE:", data);
+    alert(data.error || data.message || `Request failed (${response.status})`);
+  } catch (error) {
+    console.error("SUBMIT ERROR:", error);
+    alert(error?.message || "Network error while submitting property");
+  }
+};
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-100">

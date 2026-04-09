@@ -7,12 +7,27 @@ module.exports = (req, res, next) => {
     return res.status(401).json({ message: "No token" });
   }
 
-  // 🔥 FIX HERE
-  const token = authHeader.split(" ")[1]; // Bearer TOKEN
+  if (!authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "Invalid auth header format" });
+  }
+
+  const token = authHeader.split(" ")[1];
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
+
+    // Normalize user id so older tokens with { id } still work.
+    req.user = {
+      ...decoded,
+      user_id: decoded.user_id ?? decoded.id,
+    };
+
+    if (!req.user.user_id) {
+      return res.status(401).json({ message: "Invalid token payload" });
+    }
+
+    console.log("DECODED USER:", decoded); // 🔥 debug
+
     next();
   } catch (err) {
     return res.status(401).json({ message: "Invalid token" });
