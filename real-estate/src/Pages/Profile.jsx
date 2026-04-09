@@ -38,7 +38,28 @@ const Profile = () => {
         const propertiesData = await propertiesRes.json();
 
         if (userRes.ok) {
-          setUser(userData.user);
+          const profileUser = userData.user || {};
+          setUser({
+            ...profileUser,
+            full_name: profileUser.full_name || profileUser.name || "User",
+            email: profileUser.email || "",
+            phone: profileUser.phone || "",
+            avatar: profileUser.avatar || "",
+            city: profileUser.city || "",
+            street: profileUser.street || "",
+            state: profileUser.state || "",
+            zip: profileUser.zip || "",
+            country: profileUser.country || "",
+            dob: profileUser.dob ? String(profileUser.dob).slice(0, 10) : "",
+            gender: profileUser.gender || "",
+            memberSince: profileUser.created_at
+              ? new Date(profileUser.created_at).toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "-",
+          });
         }
 
         if (propertiesRes.ok && Array.isArray(propertiesData.properties)) {
@@ -60,6 +81,16 @@ const Profile = () => {
           }));
 
           setProperties(mappedProperties);
+          setUser((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  propertiesListed: mappedProperties.length,
+                  active: mappedProperties.length,
+                  sold: 0,
+                }
+              : prev,
+          );
         } else {
           setProperties([]);
         }
@@ -114,6 +145,13 @@ const Profile = () => {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("isLoggedIn");
+    navigate("/login");
+  };
+
   if (loading) return <p className="text-center mt-10">Loading...</p>;
   if (!user) return <p className="text-center mt-10">Please login to view profile.</p>;
 
@@ -121,7 +159,7 @@ const Profile = () => {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
 
-      <ProfileBanner user={user} />
+      <ProfileBanner user={user} handleLogout={handleLogout} />
 
       <MyProperties
         properties={properties}
