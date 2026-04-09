@@ -4,28 +4,44 @@ import PropertyDetails from "../components/ProprtyListing/PropertyDetailsSection
 import PropertyImages from "../components/ProprtyListing/PropertyImages";
 import Description from "../components/ProprtyListing/DescriptionSection";
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function PropertyListingPage() {
-  const [formData, setFormData] = useState({
-    title: "",
-    purpose: "",
-    propertyType: "",
-    price: "",
-    city: "",
-    locality: "",
-    googleMapUrl: "",
-    bedrooms: "",
-    bathrooms: "",
-    areaSize: "",
-    propertyAge: "",
-    furnishing: "",
-    facing: "",
-    availability: "",
-    priceNegotiable: "",
-    description: "",
-  });
+  const navigate = useNavigate();
+  const location = useLocation();
+  const editProperty = location.state?.editProperty || null;
+  const isEditMode = Boolean(editProperty?.property_id);
+
+  const initialFormData = {
+    title: isEditMode ? editProperty.title || "" : "",
+    purpose: isEditMode ? editProperty.purpose || "" : "",
+    propertyType: isEditMode ? editProperty.property_type || "" : "",
+    price: isEditMode ? editProperty.price || "" : "",
+    city: isEditMode ? editProperty.city || "" : "",
+    locality: isEditMode ? editProperty.locality || "" : "",
+    googleMapUrl: isEditMode ? editProperty.google_map_url || "" : "",
+    bedrooms: isEditMode ? editProperty.bedrooms || "" : "",
+    bathrooms: isEditMode ? editProperty.bathrooms || "" : "",
+    areaSize: isEditMode ? editProperty.area_size || "" : "",
+    propertyAge: isEditMode ? editProperty.property_age || "" : "",
+    furnishing: isEditMode ? editProperty.furnishing || "" : "",
+    facing: isEditMode ? editProperty.facing || "" : "",
+    availability: isEditMode ? editProperty.availability || "" : "",
+    priceNegotiable: isEditMode
+      ? typeof editProperty.price_negotiable === "boolean"
+        ? editProperty.price_negotiable
+          ? "yes"
+          : "no"
+        : editProperty.price_negotiable || ""
+      : "",
+    description: isEditMode ? editProperty.description || "" : "",
+  };
+
+  const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});
-  const [images, setImages] = useState([]);
+  const [images, setImages] = useState(
+    isEditMode && Array.isArray(editProperty.images) ? editProperty.images : []
+  );
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -89,56 +105,61 @@ export default function PropertyListingPage() {
   };
 
   const handleSubmit = async (event) => {
-  event.preventDefault();
+    event.preventDefault();
 
-  const nextErrors = validate();
-  setErrors(nextErrors);
+    const nextErrors = validate();
+    setErrors(nextErrors);
 
-  if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) return;
     const token = localStorage.getItem("token");
 
-  if (!token) {
-    alert("Please login first ❌");
-    return;
-  }
-
-  try {
-    const response = await fetch("http://localhost:5000/api/property/add", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        ...formData,
-        images: images.map((file) => file.name),
-      }),
-    });
-
-    const raw = await response.text();
-    let data = {};
-
-    if (raw) {
-      try {
-        data = JSON.parse(raw);
-      } catch {
-        data = { message: raw };
-      }
-    }
-
-    if (response.ok) {
-      alert("Property saved in database ✅");
-      console.log(data);
+    if (!token) {
+      alert("Please login first ❌");
       return;
     }
 
-    console.log("ERROR RESPONSE:", data);
-    alert(data.error || data.message || `Request failed (${response.status})`);
-  } catch (error) {
-    console.error("SUBMIT ERROR:", error);
-    alert(error?.message || "Network error while submitting property");
-  }
-};
+    try {
+      const endpoint = isEditMode
+        ? `http://localhost:5000/api/property/${editProperty.property_id}`
+        : "http://localhost:5000/api/property/add";
+      const method = isEditMode ? "PUT" : "POST";
+
+      const response = await fetch(endpoint, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          ...formData,
+          images: images.map((file) => (typeof file === "string" ? file : file.name)),
+        }),
+      });
+
+      const raw = await response.text();
+      let data = {};
+
+      if (raw) {
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          data = { message: raw };
+        }
+      }
+
+      if (response.ok) {
+        alert(isEditMode ? "Property updated successfully ✅" : "Property saved in database ✅");
+        navigate("/profile");
+        return;
+      }
+
+      console.log("ERROR RESPONSE:", data);
+      alert(data.error || data.message || `Request failed (${response.status})`);
+    } catch (error) {
+      console.error("SUBMIT ERROR:", error);
+      alert(error?.message || "Network error while submitting property");
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-100">
@@ -154,10 +175,12 @@ export default function PropertyListingPage() {
           </button>
           <div>
             <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Merriweather, serif" }}>
-              List Your Property
+              {isEditMode ? "Edit Property" : "List Your Property"}
             </h1>
             <p className="text-sm text-gray-500" style={{ fontFamily: "Poppins, sans-serif" }}>
-              Fill in the details below to post your property listing
+              {isEditMode
+                ? "Update your property details below"
+                : "Fill in the details below to post your property listing"}
             </p>
           </div>
         </div>
@@ -177,7 +200,7 @@ export default function PropertyListingPage() {
           className="w-full mt-6 py-4 rounded-xl text-white font-semibold text-base flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
           style={{ backgroundColor: "#10AC84", fontFamily: "Poppins, sans-serif" }}
         >
-        Submit Property
+        {isEditMode ? "Update Property" : "Submit Property"}
         </button>
         </form>
 

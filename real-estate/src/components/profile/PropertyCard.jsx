@@ -1,5 +1,7 @@
 import { FaMapMarkerAlt } from "react-icons/fa";
 
+const fallbackImage = "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=900&q=80";
+
 const statusColors = {
   Active: "bg-gray-800 text-white",
   Sold: "bg-gray-600 text-white",
@@ -12,9 +14,12 @@ const PropertyCard = ({ property, onEdit, onDelete }) => {
       {/* Image */}
       <div className="relative">
         <img
-          src={property.image}
+          src={property.image || fallbackImage}
           alt={property.title}
           className="w-full h-48 object-cover"
+          onError={(event) => {
+            event.currentTarget.src = fallbackImage;   
+          }}
         />
         <span
           className={`absolute top-3 right-3 text-xs font-semibold px-3 py-1 rounded-full ${
