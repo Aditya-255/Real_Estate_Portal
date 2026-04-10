@@ -6,6 +6,7 @@ const pool = require("../db/db");
 
 const ensureUserProfileColumns = pool.query(`
   ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'user',
     ADD COLUMN IF NOT EXISTS phone TEXT,
     ADD COLUMN IF NOT EXISTS avatar TEXT,
     ADD COLUMN IF NOT EXISTS city TEXT,
@@ -18,8 +19,20 @@ const ensureUserProfileColumns = pool.query(`
     ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 `);
 
+const ensureUserRoleDefault = pool.query(`
+  ALTER TABLE users
+    ALTER COLUMN role SET DEFAULT 'user';
+`);
+
+const normalizeRole = (roleValue) =>
+  (roleValue || "user").toString().trim().toLowerCase();
+
 ensureUserProfileColumns.catch((err) => {
   console.error("Failed to ensure user profile columns:", err);
+});
+
+ensureUserRoleDefault.catch((err) => {
+  console.error("Failed to ensure user role default:", err);
 });
 
 // SIGNUP
@@ -44,14 +57,21 @@ router.post("/signup", async (req, res) => {
     const password_hash = await bcrypt.hash(password, 10);
 
     const result = await pool.query(
-      "INSERT INTO users (full_name, email, password_hash) VALUES ($1,$2,$3) RETURNING user_id, full_name, email, created_at",
-      [full_name, normalizedEmail, password_hash]
+      "INSERT INTO users (full_name, email, password_hash, role) VALUES ($1,$2,$3,$4) RETURNING user_id, full_name, email, role, created_at",
+      [full_name, normalizedEmail, password_hash, "user"]
     );
 
-    const user = result.rows[0];
+    const user = {
+      ...result.rows[0],
+      role: normalizeRole(result.rows[0]?.role),
+    };
 
     const token = jwt.sign(
-      { user_id: user.user_id, email: user.email },
+      {
+        user_id: user.user_id,
+        email: user.email,
+        role: normalizeRole(user.role),
+      },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
@@ -62,8 +82,6 @@ router.post("/signup", async (req, res) => {
     console.error(err);
     res.status(500).json({ message: "Server error" });
   }
-
-  console.log("USER ID:", req.user?.user_id);
 });
 
 // LOGIN
@@ -71,9 +89,15 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    const normalizedEmail = (email || "").toLowerCase().trim();
+
+    if (!normalizedEmail || !password) {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
+
     const result = await pool.query(
       "SELECT * FROM users WHERE email = $1",
-      [email.toLowerCase()]
+      [normalizedEmail]
     );
 
     if (result.rows.length === 0) {
@@ -88,8 +112,14 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ message: "Invalid password" });
     }
 
+    const normalizedRole = normalizeRole(user.role);
+
     const token = jwt.sign(
-      { user_id: user.user_id, email: user.email },
+      {
+        user_id: user.user_id,
+        email: user.email,
+        role: normalizedRole,
+      },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
@@ -100,6 +130,7 @@ router.post("/login", async (req, res) => {
         user_id: user.user_id,
         full_name: user.full_name,
         email: user.email,
+        role: normalizedRole,
       },
     });
 
@@ -113,11 +144,18 @@ router.get("/me", require("../middleware/authMiddleware"), async (req, res) => {
   const userId = req.user.user_id ?? req.user.id;
 
   const result = await pool.query(
-    "SELECT user_id, full_name, email, created_at, phone, avatar, city, street, state, zip, country, dob, gender FROM users WHERE user_id=$1",
+    "SELECT user_id, full_name, email, role, created_at, phone, avatar, city, street, state, zip, country, dob, gender FROM users WHERE user_id=$1",
     [userId]
   );
 
-  res.json({ user: result.rows[0] });
+  const user = result.rows[0]
+    ? {
+        ...result.rows[0],
+        role: normalizeRole(result.rows[0].role),
+      }
+    : null;
+
+  res.json({ user });
 });
 
 // UPDATE PROFILE
@@ -223,7 +261,7 @@ router.put("/me", require("../middleware/authMiddleware"), async (req, res) => {
            password_hash = $12,
            updated_at = NOW()
        WHERE user_id = $13
-       RETURNING user_id, full_name, email, created_at, phone, avatar, city, street, state, zip, country, dob, gender`,
+      RETURNING user_id, full_name, email, role, created_at, phone, avatar, city, street, state, zip, country, dob, gender`,
       [
         full_name.trim(),
         normalizedEmail,
@@ -243,7 +281,10 @@ router.put("/me", require("../middleware/authMiddleware"), async (req, res) => {
 
     return res.json({
       message: "Profile updated successfully",
-      user: result.rows[0],
+      user: {
+        ...result.rows[0],
+        role: normalizeRole(result.rows[0]?.role),
+      },
     });
   } catch (err) {
     console.error(err);
