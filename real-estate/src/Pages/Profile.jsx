@@ -75,7 +75,10 @@ const Profile = () => {
             image:
               Array.isArray(property.images) && property.images.length > 0
                 ? property.images[0]
-                : "",
+                : typeof property.images === "string"
+                  ? property.images
+                  : "",
+            images: property.images,
             status: "Active",
             raw: property,
           }));
@@ -149,6 +152,7 @@ const Profile = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("role");
     navigate("/login");
   };
 

@@ -1,6 +1,26 @@
 import { FaMapMarkerAlt } from "react-icons/fa";
 
 const fallbackImage = "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=900&q=80";
+const backendBaseUrl = "http://localhost:5000";
+
+const resolveImageSrc = (imageValue) => {
+  if (!imageValue) return fallbackImage;
+
+  if (
+    typeof imageValue === "string" &&
+    (imageValue.startsWith("http://") ||
+      imageValue.startsWith("https://") ||
+      imageValue.startsWith("data:"))
+  ) {
+    return imageValue;
+  }
+
+  if (typeof imageValue === "string") {
+    return `${backendBaseUrl}${imageValue.startsWith("/") ? imageValue : `/${imageValue}`}`;
+  }
+
+  return fallbackImage;
+};
 
 const statusColors = {
   Active: "bg-gray-800 text-white",
@@ -9,16 +29,22 @@ const statusColors = {
 };
 
 const PropertyCard = ({ property, onEdit, onDelete }) => {
+  const cardImage =
+    resolveImageSrc(
+      property.image ||
+        (Array.isArray(property.images) && property.images.length > 0 ? property.images[0] : null)
+    );
+
   return (
     <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-shadow">
       {/* Image */}
       <div className="relative">
         <img
-          src={property.image || fallbackImage}
+          src={cardImage}
           alt={property.title}
           className="w-full h-48 object-cover"
           onError={(event) => {
-            event.currentTarget.src = fallbackImage;   
+            event.currentTarget.src = fallbackImage;
           }}
         />
         <span

@@ -123,17 +123,27 @@ export default function PropertyListingPage() {
         ? `http://localhost:5000/api/property/${editProperty.property_id}`
         : "http://localhost:5000/api/property/add";
       const method = isEditMode ? "PUT" : "POST";
+      const requestBody = new FormData();
+
+      Object.entries(formData).forEach(([key, value]) => {
+        requestBody.append(key, value);
+      });
+
+      requestBody.append(
+        "existingImages",
+        JSON.stringify(images.filter((item) => typeof item === "string"))
+      );
+
+      images
+        .filter((item) => item instanceof File)
+        .forEach((file) => requestBody.append("images", file));
 
       const response = await fetch(endpoint, {
         method,
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          ...formData,
-          images: images.map((file) => (typeof file === "string" ? file : file.name)),
-        }),
+        body: requestBody,
       });
 
       const raw = await response.text();

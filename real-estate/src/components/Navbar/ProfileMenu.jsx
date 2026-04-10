@@ -3,12 +3,31 @@ import { useNavigate } from "react-router-dom";
 
 const ProfileMenu = ({ handleLogout }) => {
   const navigate = useNavigate();
+  const normalizeRole = (roleValue) =>
+    (roleValue || "user").toString().trim().toLowerCase();
+
+  const storedUser = (() => {
+    try {
+      const raw = localStorage.getItem("user");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const role =
+    normalizeRole(storedUser?.role) ||
+    normalizeRole(localStorage.getItem("role"));
+
+  const primaryPath = role === "admin" ? "/admin-dashboard" : "/profile";
+  const primaryLabel = role === "admin" ? "Admin Dashboard" : "My Profile";
 
   const onLogout = () => {
     // 🔥 remove all auth data
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('role');
 
     // optional: clear everything
     // localStorage.clear();
@@ -30,10 +49,10 @@ const ProfileMenu = ({ handleLogout }) => {
       {/* Menu Items */}
       <ul className="p-2 text-gray-700">
         <li
-          onClick={() => navigate("/profile")}
+          onClick={() => navigate(primaryPath)}
           className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded cursor-pointer"
         >
-          <i className="fas fa-user"></i> My Profile
+          <i className="fas fa-user"></i> {primaryLabel}
         </li>
         <li
           onClick={() => navigate("/property-listing")}
