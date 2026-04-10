@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FaUser } from "react-icons/fa";
 
-const ProfileHeader = () => {
+const ProfileHeader = ({ avatar }) => {
   const [preview, setPreview] = useState(null);
 
   const handleImageChange = (e) => {
@@ -15,8 +15,8 @@ const ProfileHeader = () => {
     <div className="bg-white rounded-2xl shadow-sm p-8 flex flex-col items-center gap-3">
       <label className="cursor-pointer group relative">
         <div className="w-24 h-24 rounded-full bg-[#2ec4a9] flex items-center justify-center overflow-hidden">
-          {preview ? (
-            <img src={preview} alt="Profile" className="w-full h-full object-cover" />
+          {preview || avatar ? (
+            <img src={preview || avatar} alt="Profile" className="w-full h-full object-cover" />
           ) : (
             <FaUser className="text-white text-4xl" />
           )}

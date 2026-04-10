@@ -2,15 +2,24 @@ import { FaUser, FaEnvelope, FaPhone, FaCalendarAlt } from "react-icons/fa";
 import { Link , useNavigate } from "react-router-dom";
 
 const ProfileBanner = ({ user , handleLogout}) => {
-  const navigate=useNavigate()
+  const navigate = useNavigate();
   const onLogout = () => {
-    localStorage.removeItem('isLoggedIn');  // clear login state
-    handleLogout();                          // call parent to update isLoggedIn state
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    if (handleLogout) {
+      handleLogout();
+    } else {
+      navigate("/login");
+    }
   };
+
+  const fullName = user?.full_name || user?.name || "User";
   return (
     <div className="relative bg-white">
       {/* Green side panels + center content */}
-      <div className="flex items-stretch min-h-[320px]">
+      <div className="flex items-stretch min-h-80">
 
         {/* Left green panel */}
         <div className="hidden md:block w-1/5 bg-[#2ec4a9]" />
@@ -19,7 +28,7 @@ const ProfileBanner = ({ user , handleLogout}) => {
         <div className="flex-1 flex flex-col items-center justify-center py-10 px-4 z-10">
           {/* Avatar */}
           <div className="w-24 h-24 rounded-full bg-[#2ec4a9] flex items-center justify-center mb-3 shadow-md">
-            {user.avatar ? (
+            {user?.avatar ? (
               <img src={user.avatar} alt="avatar" className="w-full h-full rounded-full object-cover" />
             ) : (
               <FaUser className="text-white text-4xl" />
@@ -27,27 +36,27 @@ const ProfileBanner = ({ user , handleLogout}) => {
           </div>
 
           {/* Name */}
-          <h2 className="font-playfair text-2xl font-bold text-gray-900 mb-4">{user.firstName} {user.lastName}</h2>
+          <h2 className="font-playfair text-2xl font-bold text-gray-900 mb-4">{fullName}</h2>
 
           {/* Contact Info */}
           <div className="flex flex-wrap justify-center gap-6 text-gray-500 text-sm mb-5">
             <span className="flex items-center gap-1.5">
-              <FaEnvelope className="text-[#2ec4a9]" /> {user.email}
+              <FaEnvelope className="text-[#2ec4a9]" /> {user?.email || "-"}
             </span>
             <span className="flex items-center gap-1.5">
-              <FaPhone className="text-[#2ec4a9]" /> {user.phone}
+              <FaPhone className="text-[#2ec4a9]" /> {user?.phone || "-"}
             </span>
             <span className="flex items-center gap-1.5">
-              <FaCalendarAlt className="text-[#2ec4a9]" /> Member since {user.memberSince}
+              <FaCalendarAlt className="text-[#2ec4a9]" /> Member since {user?.memberSince || "-"}
             </span>
           </div>
 
           {/* Stats */}
           <div className="flex gap-10 mb-6">
             {[
-              { value: user.propertiesListed, label: "Properties Listed" },
-              { value: user.active, label: "Active" },
-              { value: user.sold, label: "Sold" },
+              { value: user?.propertiesListed ?? 0, label: "Properties Listed" },
+              { value: user?.active ?? 0, label: "Active" },
+              { value: user?.sold ?? 0, label: "Sold" },
             ].map((stat) => (
               <div key={stat.label} className="text-center">
                 <p className="text-3xl font-bold text-[#2ec4a9]">{stat.value}</p>

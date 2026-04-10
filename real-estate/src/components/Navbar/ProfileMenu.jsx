@@ -5,8 +5,18 @@ const ProfileMenu = ({ handleLogout }) => {
   const navigate = useNavigate();
 
   const onLogout = () => {
-    localStorage.removeItem('isLoggedIn');  // clear login state
-    handleLogout();                          // call parent to update isLoggedIn state
+    // 🔥 remove all auth data
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+
+    // optional: clear everything
+    // localStorage.clear();
+
+    handleLogout();
+
+    // refresh app
+    window.location.href = "/";
   };
 
   return (

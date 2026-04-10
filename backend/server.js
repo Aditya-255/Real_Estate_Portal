@@ -1,0 +1,27 @@
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Middleware
+app.use(cors({ origin: "http://localhost:5173" })); // Vite default port
+app.use(express.json());
+
+app.use("/api", require("./routes/contact"));
+
+// Routes
+app.use("/api/auth", require("./routes/auth"));
+
+const propertyRoutes = require("./routes/property");
+
+// USE ROUTE
+app.use("/api/property", propertyRoutes);
+
+// Health check
+app.get("/", (req, res) => res.send("🏠 Real Estate API is running"));
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
+});

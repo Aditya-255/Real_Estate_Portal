@@ -1,22 +1,12 @@
 import { useState } from "react";
 import { FaLock, FaKey, FaEye, FaEyeSlash } from "react-icons/fa";
 
-const ChangePassword = () => {
-  const [passwords, setPasswords] = useState({
-    current: "",
-    newPass: "",
-    confirm: "",
-  });
-
+const ChangePassword = ({ formData, onChange, errors = {} }) => {
   const [show, setShow] = useState({
     current: false,
     newPass: false,
     confirm: false,
   });
-
-  const handleChange = (e) => {
-    setPasswords({ ...passwords, [e.target.name]: e.target.value });
-  };
 
   const toggleShow = (field) => {
     setShow((prev) => ({ ...prev, [field]: !prev[field] }));
@@ -24,6 +14,8 @@ const ChangePassword = () => {
 
   const inputClass =
     "w-full border border-gray-200 rounded-lg pl-10 pr-10 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2ec4a9] focus:border-transparent transition";
+  const getFieldClass = (fieldName) =>
+    `${inputClass} ${errors[fieldName] ? "border-red-500 focus:ring-red-500" : ""}`;
 
   const fields = [
     { label: "Current Password", name: "current", placeholder: "Enter current password", Icon: FaKey },
@@ -51,10 +43,10 @@ const ChangePassword = () => {
             <input
               type={show[name] ? "text" : "password"}
               name={name}
-              value={passwords[name]}
-              onChange={handleChange}
+              value={formData[name]}
+              onChange={onChange}
               placeholder={placeholder}
-              className={inputClass}
+              className={getFieldClass(name)}
             />
             <button
               type="button"
@@ -64,6 +56,7 @@ const ChangePassword = () => {
               {show[name] ? <FaEyeSlash className="text-sm" /> : <FaEye className="text-sm" />}
             </button>
           </div>
+          {errors[name] ? <p className="text-xs text-red-600 mt-1">{errors[name]}</p> : null}
         </div>
       ))}
 

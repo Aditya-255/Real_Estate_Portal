@@ -1,4 +1,4 @@
-import logo from "../Navbar/logos/Logo.jpg";
+import logo from "../Navbar/logos/Logo1.png";
 import { Link } from "react-router-dom";
 export default function Footer() {
   return (
@@ -6,11 +6,11 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10">
         {/* Brand */}
         <div className="items-center mb-6 gap-3">
-          <div className='flex items-center gap-1.5 pb-4 ' >
+          <div className='flex items-center gap-1.5 pb-1 ' >
                       <img
                         src={logo}
                         alt="Real Estate Logo"
-                        className="w-17 h-13 object-contain "
+                        className="w-13 h-13 object-contain "
                       />
                       <span
                         style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600 }}

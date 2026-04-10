@@ -1,97 +1,173 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import ProfileBanner from "../components/profile/ProfileBanner";
 import MyProperties from "../components/profile/MyProperties";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
 
-// Sample property images from Unsplash (free)
-const defaultProperties = [
-  {
-    id: 1,
-    title: "Modern Family Home",
-    address: "123 Oak Street, Beverly Hills, CA",
-    price: "$1,250,000",
-    status: "Active",
-    image: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=400&q=80",
-  },
-  {
-    id: 2,
-    title: "Downtown Condo",
-    address: "456 Main Avenue, Los Angeles, CA",
-    price: "$850,000",
-    status: "Active",
-    image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=400&q=80",
-  },
-  {
-    id: 3,
-    title: "Suburban Villa",
-    address: "789 Pine Road, Pasadena, CA",
-    price: "$975,000",
-    status: "Sold",
-    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&q=80",
-  },
-  {
-    id: 4,
-    title: "Beachfront Property",
-    address: "321 Ocean Drive, Malibu, CA",
-    price: "$2,100,000",
-    status: "Active",
-    image: "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400&q=80",
-  },
-  {
-    id: 5,
-    title: "Mountain Cabin",
-    address: "654 Forest Trail, Big Bear, CA",
-    price: "$425,000",
-    status: "Active",
-    image: "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?w=400&q=80",
-  },
-  {
-    id: 6,
-    title: "Historic Townhouse",
-    address: "987 Heritage Lane, San Francisco, CA",
-    price: "$1,650,000",
-    status: "Sold",
-    image: "https://images.unsplash.com/photo-1464082354059-27db6ce50048?w=400&q=80",
-  },
-];
-
-const userProfile = {
-  firstName: "Aditya",
-  lastName: "Dodiya",
-  email: "adi@email.com",
-  phone: "9876543210",
-  memberSince: "Jan 2022",
-  avatar: null,
-  propertiesListed: 12,
-  active: 8,
-  sold: 4,
-};
-
 const Profile = () => {
-  const [properties, setProperties] = useState(defaultProperties);
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleEdit = (property) => {
-    alert(`Edit property: ${property.title}`);
-    // Navigate to edit page or open modal
+  useEffect(() => {
+    const fetchProfileData = async () => {
+      try {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          setLoading(false);
+          return;
+        }
+
+        const [userRes, propertiesRes] = await Promise.all([
+          fetch("http://localhost:5000/api/auth/me", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }),
+          fetch("http://localhost:5000/api/property/my", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }),
+        ]);
+
+        const userData = await userRes.json();
+        const propertiesData = await propertiesRes.json();
+
+        if (userRes.ok) {
+          const profileUser = userData.user || {};
+          setUser({
+            ...profileUser,
+            full_name: profileUser.full_name || profileUser.name || "User",
+            email: profileUser.email || "",
+            phone: profileUser.phone || "",
+            avatar: profileUser.avatar || "",
+            city: profileUser.city || "",
+            street: profileUser.street || "",
+            state: profileUser.state || "",
+            zip: profileUser.zip || "",
+            country: profileUser.country || "",
+            dob: profileUser.dob ? String(profileUser.dob).slice(0, 10) : "",
+            gender: profileUser.gender || "",
+            memberSince: profileUser.created_at
+              ? new Date(profileUser.created_at).toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "-",
+          });
+        }
+
+        if (propertiesRes.ok && Array.isArray(propertiesData.properties)) {
+          const mappedProperties = propertiesData.properties.map((property) => ({
+            id: property.property_id,
+            title: property.title,
+            address: [property.locality, property.city].filter(Boolean).join(", "),
+            price: Number(property.price).toLocaleString("en-IN", {
+              style: "currency",
+              currency: "INR",
+              maximumFractionDigits: 0,
+            }),
+            image:
+              Array.isArray(property.images) && property.images.length > 0
+                ? property.images[0]
+                : "",
+            status: "Active",
+            raw: property,
+          }));
+
+          setProperties(mappedProperties);
+          setUser((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  propertiesListed: mappedProperties.length,
+                  active: mappedProperties.length,
+                  sold: 0,
+                }
+              : prev,
+          );
+        } else {
+          setProperties([]);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfileData();
+  }, []);
+
+  const handleEditProperty = (property) => {
+    navigate("/property-listing", {
+      state: {
+        editProperty: property.raw,
+      },
+    });
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this property?")) {
-      setProperties((prev) => prev.filter((p) => p.id !== id));
+  const handleDeleteProperty = async (propertyId) => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      alert("Please login first ❌");
+      return;
+    }
+
+    const shouldDelete = window.confirm("Are you sure you want to delete this property?");
+    if (!shouldDelete) return;
+
+    try {
+      const response = await fetch(`http://localhost:5000/api/property/${propertyId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || data.error || "Failed to delete property");
+        return;
+      }
+
+      setProperties((prev) => prev.filter((property) => property.id !== propertyId));
+    } catch (error) {
+      console.error("DELETE ERROR:", error);
+      alert("Network error while deleting property");
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("isLoggedIn");
+    navigate("/login");
+  };
+
+  if (loading) return <p className="text-center mt-10">Loading...</p>;
+  if (!user) return <p className="text-center mt-10">Please login to view profile.</p>;
+
   return (
     <div className="min-h-screen bg-gray-50">
-        <Navbar/>
-      <ProfileBanner user={userProfile} />
+      <Navbar />
+
+      <ProfileBanner user={user} handleLogout={handleLogout} />
+
       <MyProperties
         properties={properties}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
+        onEdit={handleEditProperty}
+        onDelete={handleDeleteProperty}
       />
-      <Footer/>
+
+      <Footer />
     </div>
   );
 };

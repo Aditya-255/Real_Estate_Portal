@@ -5,11 +5,44 @@ const emptyForm = { name: "", email: "", phone: "", city: "", role: "admin" };
 
 const AddAdminModal = ({ onClose, onAdd }) => {
     const [form, setForm] = useState(emptyForm);
+    const [errors, setErrors] = useState({});
 
-    const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setForm({ ...form, [name]: value });
+        setErrors((prev) => ({ ...prev, [name]: "" }));
+    };
+
+    const validate = () => {
+        const nextErrors = {};
+
+        if (!form.name.trim()) nextErrors.name = "Full name is required.";
+        if (!form.city.trim()) nextErrors.city = "City is required.";
+
+        if (!form.email.trim()) {
+            nextErrors.email = "Email is required.";
+        } else if (!/^\S+@\S+\.\S+$/.test(form.email)) {
+            nextErrors.email = "Please enter a valid email address.";
+        }
+
+        if (!form.phone.trim()) {
+            nextErrors.phone = "Phone number is required.";
+        } else if (!/^\d{10}$/.test(form.phone.trim())) {
+            nextErrors.phone = "Phone number must be 10 digits.";
+        }
+
+        return nextErrors;
+    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        const nextErrors = validate();
+        setErrors(nextErrors);
+
+        if (Object.keys(nextErrors).length > 0) {
+            return;
+        }
+
         onAdd({
             ...form,
             id: Date.now(),
@@ -22,6 +55,8 @@ const AddAdminModal = ({ onClose, onAdd }) => {
 
     const inputClass =
         "w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-[#10AC84] focus:ring-1 focus:ring-[#10AC84] transition-colors bg-white";
+    const getInputClass = (fieldName) =>
+        `${inputClass} ${errors[fieldName] ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""}`;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
@@ -45,22 +80,26 @@ const AddAdminModal = ({ onClose, onAdd }) => {
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1.5">Full Name <span className="text-red-400">*</span></label>
-                            <input name="name" value={form.name} onChange={handleChange} required placeholder="Full name" className={inputClass} />
+                            <input name="name" value={form.name} onChange={handleChange} placeholder="Full name" className={getInputClass("name")} />
+                            {errors.name ? <p className="text-xs text-red-600 mt-1">{errors.name}</p> : null}
                         </div>
                         <div>
                             <label className="block text-xs font-semibold text-gray-600 mb-1.5">City <span className="text-red-400">*</span></label>
-                            <input name="city" value={form.city} onChange={handleChange} required placeholder="City" className={inputClass} />
+                            <input name="city" value={form.city} onChange={handleChange} placeholder="City" className={getInputClass("city")} />
+                            {errors.city ? <p className="text-xs text-red-600 mt-1">{errors.city}</p> : null}
                         </div>
                     </div>
 
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 mb-1.5">Email <span className="text-red-400">*</span></label>
-                        <input name="email" type="email" value={form.email} onChange={handleChange} required placeholder="admin@example.com" className={inputClass} />
+                        <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="admin@example.com" className={getInputClass("email")} />
+                        {errors.email ? <p className="text-xs text-red-600 mt-1">{errors.email}</p> : null}
                     </div>
 
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 mb-1.5">Phone <span className="text-red-400">*</span></label>
-                        <input name="phone" value={form.phone} onChange={handleChange} required placeholder="Phone number" className={inputClass} />
+                        <input name="phone" value={form.phone} onChange={handleChange} placeholder="Phone number" className={getInputClass("phone")} />
+                        {errors.phone ? <p className="text-xs text-red-600 mt-1">{errors.phone}</p> : null}
                     </div>
 
                     {/* Role Picker */}

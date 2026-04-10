@@ -3,7 +3,10 @@ import { FaUser, FaEnvelope, FaPhone } from "react-icons/fa";
 const inputClass =
   "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2ec4a9] focus:border-transparent transition";
 
-const PersonalInformation = ({ formData, onChange }) => {
+const PersonalInformation = ({ formData, onChange, errors = {} }) => {
+  const getFieldClass = (fieldName, extraClass = "") =>
+    `${inputClass} ${extraClass} ${errors[fieldName] ? "border-red-500 focus:ring-red-500" : ""}`;
+
   return (
     <div className="bg-white rounded-2xl shadow-sm p-8">
       {/* Section Title */}
@@ -17,10 +20,10 @@ const PersonalInformation = ({ formData, onChange }) => {
       <p className="text-sm text-gray-400 mb-6">Update your personal details</p>
 
       {/* Row 1: First Name + Last Name */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 gap-4 mb-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            First Name <span className="text-red-500">*</span>
+            Full Name <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -28,21 +31,9 @@ const PersonalInformation = ({ formData, onChange }) => {
             value={formData.firstName}
             onChange={onChange}
             placeholder="John"
-            className={inputClass}
+              className={getFieldClass("firstName")}
           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Last Name <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            name="lastName"
-            value={formData.lastName}
-            onChange={onChange}
-            placeholder="Smith"
-            className={inputClass}
-          />
+            {errors.firstName ? <p className="text-xs text-red-600 mt-1">{errors.firstName}</p> : null}
         </div>
       </div>
 
@@ -60,9 +51,10 @@ const PersonalInformation = ({ formData, onChange }) => {
               value={formData.email}
               onChange={onChange}
               placeholder="john.smith@email.com"
-              className={`${inputClass} pl-9`}
+              className={getFieldClass("email", "pl-9")}
             />
           </div>
+          {errors.email ? <p className="text-xs text-red-600 mt-1">{errors.email}</p> : null}
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -76,9 +68,10 @@ const PersonalInformation = ({ formData, onChange }) => {
               value={formData.phone}
               onChange={onChange}
               placeholder="+1 (555) 123-4567"
-              className={`${inputClass} pl-9`}
+              className={getFieldClass("phone", "pl-9")}
             />
           </div>
+          {errors.phone ? <p className="text-xs text-red-600 mt-1">{errors.phone}</p> : null}
         </div>
       </div>
 
