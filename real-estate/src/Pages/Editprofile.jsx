@@ -37,6 +37,18 @@ const EditProfile = () => {
     password: {},
   });
 
+  const normalizeRole = (roleValue) =>
+    (roleValue || "user").toString().trim().toLowerCase();
+
+  const getStoredRole = () => {
+    try {
+      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+      return normalizeRole(storedUser?.role || localStorage.getItem("role"));
+    } catch {
+      return normalizeRole(localStorage.getItem("role"));
+    }
+  };
+
   useEffect(() => {
     const loadProfile = async () => {
       const token = localStorage.getItem("token");
@@ -213,14 +225,31 @@ const EditProfile = () => {
         }),
       });
 
-      const data = await response.json();
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
 
       if (!response.ok) {
-        alert(data.message || "Failed to update profile");
+        const fallbackMessage =
+          response.status === 413
+            ? "Image is too large. Please upload a smaller image."
+            : "Failed to update profile";
+        alert(data?.message || fallbackMessage);
         return;
       }
 
-      localStorage.setItem("user", JSON.stringify(data.user));
+      const normalizedUser = {
+        ...data.user,
+        role: normalizeRole(data?.user?.role || getStoredRole()),
+      };
+
+      localStorage.setItem("user", JSON.stringify(normalizedUser));
+      localStorage.setItem("role", normalizedUser.role);
+      window.dispatchEvent(new Event("user-updated"));
+
       alert("Changes saved successfully!");
       navigate("/profile");
     } catch (error) {
@@ -260,7 +289,7 @@ const EditProfile = () => {
 
       {/* Content */}
       <div className="py-15 px-60 flex flex-col gap-6">
-        <ProfileHeader avatar={avatar} />
+        <ProfileHeader avatar={avatar} onAvatarChange={setAvatar} />
         <PersonalInformation formData={personalData} onChange={handlePersonalChange} errors={errors.personal} />
         <AddressInformation formData={addressData} onChange={handleAddressChange} errors={errors.address} />
         <ChangePassword formData={passwordData} onChange={handlePasswordChange} errors={errors.password} />

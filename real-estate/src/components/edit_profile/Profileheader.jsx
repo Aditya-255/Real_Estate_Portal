@@ -1,22 +1,45 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaUser } from "react-icons/fa";
 
-const ProfileHeader = ({ avatar }) => {
-  const [preview, setPreview] = useState(null);
+const MAX_AVATAR_SIZE_MB = 8;
+
+const ProfileHeader = ({ avatar, onAvatarChange }) => {
+  const [preview, setPreview] = useState(avatar || "");
+
+  useEffect(() => {
+    setPreview(avatar || "");
+  }, [avatar]);
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      setPreview(URL.createObjectURL(file));
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      return;
     }
+
+    if (file.size > MAX_AVATAR_SIZE_MB * 1024 * 1024) {
+      alert(`Image size must be less than ${MAX_AVATAR_SIZE_MB}MB.`);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+      setPreview(dataUrl);
+      onAvatarChange?.(dataUrl);
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
     <div className="bg-white rounded-2xl shadow-sm p-8 flex flex-col items-center gap-3">
       <label className="cursor-pointer group relative">
         <div className="w-24 h-24 rounded-full bg-[#2ec4a9] flex items-center justify-center overflow-hidden">
-          {preview || avatar ? (
-            <img src={preview || avatar} alt="Profile" className="w-full h-full object-cover" />
+          {preview ? (
+            <img src={preview} alt="Profile" className="w-full h-full object-cover" />
           ) : (
             <FaUser className="text-white text-4xl" />
           )}
