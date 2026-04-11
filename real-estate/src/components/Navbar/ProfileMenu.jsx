@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const ProfileMenu = ({ handleLogout }) => {
@@ -6,18 +6,57 @@ const ProfileMenu = ({ handleLogout }) => {
   const normalizeRole = (roleValue) =>
     (roleValue || "user").toString().trim().toLowerCase();
 
-  const storedUser = (() => {
+  const getStoredUser = () => {
     try {
       const raw = localStorage.getItem("user");
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
-  })();
+  };
+
+  const [menuUser, setMenuUser] = useState(getStoredUser);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) return;
+
+    const fetchLatestUser = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/auth/me", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const latestUser = data?.user;
+
+        if (!latestUser) return;
+
+        const normalizedRole = normalizeRole(latestUser.role);
+        const normalizedUser = { ...latestUser, role: normalizedRole };
+
+        setMenuUser(normalizedUser);
+        localStorage.setItem("user", JSON.stringify(normalizedUser));
+        localStorage.setItem("role", normalizedRole);
+      } catch {
+        // Keep using cached localStorage data if request fails.
+      }
+    };
+
+    fetchLatestUser();
+  }, []);
 
   const role =
-    normalizeRole(storedUser?.role) ||
+    normalizeRole(menuUser?.role) ||
     normalizeRole(localStorage.getItem("role"));
+
+  const userDisplayName = menuUser?.full_name || menuUser?.name || "User";
+  const userEmail = menuUser?.email || "No email available";
 
   const primaryPath = role === "admin" ? "/admin-dashboard" : "/profile";
   const primaryLabel = role === "admin" ? "Admin Dashboard" : "My Profile";
@@ -42,8 +81,8 @@ const ProfileMenu = ({ handleLogout }) => {
     <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border z-50">
       {/* User Info */}
       <div className="p-3 border-b">
-        <h3 className="font-semibold text-gray-800">Aditya Dodiya</h3>
-        <p className="text-sm text-gray-500">adi@gmail.com</p>
+        <h3 className="font-semibold text-gray-800">{userDisplayName}</h3>
+        <p className="text-sm text-gray-500">{userEmail}</p>
       </div>
 
       {/* Menu Items */}
