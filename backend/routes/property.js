@@ -6,6 +6,24 @@ const fs = require("fs");
 const multer = require("multer");
 
 const authMiddleware = require("../middleware/authMiddleware");
+const normalizeRole = (roleValue) =>
+  (roleValue || "user").toString().trim().toLowerCase();
+
+const ensureAdmin = (req, res, next) => {
+  if (normalizeRole(req.user?.role) !== "admin") {
+    return res.status(403).json({ message: "Admin access required" });
+  }
+  return next();
+};
+
+const ensurePropertyVisibilityColumn = pool.query(`
+  ALTER TABLE properties
+    ADD COLUMN IF NOT EXISTS is_hidden BOOLEAN DEFAULT FALSE;
+`);
+
+ensurePropertyVisibilityColumn.catch((err) => {
+  console.error("Failed to ensure property visibility column:", err);
+});
 
 const uploadsDir = path.join(__dirname, "..", "uploads", "properties");
 fs.mkdirSync(uploadsDir, { recursive: true });
@@ -144,6 +162,84 @@ router.get("/my", authMiddleware, async (req, res) => {
   } catch (error) {
     console.error("GET_MY_PROPERTIES ERROR:", error);
     res.status(500).json({ error: error.message });
+  }
+});
+
+// GET ALL PROPERTIES (ADMIN ONLY)
+router.get("/admin/all", authMiddleware, ensureAdmin, async (_, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT
+         p.*,
+         u.full_name AS owner_name,
+         u.email AS owner_email
+       FROM properties p
+       LEFT JOIN users u ON u.user_id = p.user_id
+       ORDER BY p.created_at DESC NULLS LAST, p.property_id DESC`
+    );
+
+    return res.json({ properties: result.rows });
+  } catch (error) {
+    console.error("ADMIN_GET_PROPERTIES ERROR:", error);
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+// TOGGLE PROPERTY VISIBILITY (ADMIN ONLY)
+router.patch("/admin/:id/visibility", authMiddleware, ensureAdmin, async (req, res) => {
+  try {
+    const propertyId = Number(req.params.id);
+
+    if (!propertyId) {
+      return res.status(400).json({ message: "Invalid property id" });
+    }
+
+    const result = await pool.query(
+      `UPDATE properties
+       SET is_hidden = NOT COALESCE(is_hidden, FALSE)
+       WHERE property_id = $1
+       RETURNING property_id, is_hidden`,
+      [propertyId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
+    return res.json({
+      message: "Property visibility updated",
+      property: result.rows[0],
+    });
+  } catch (error) {
+    console.error("ADMIN_TOGGLE_VISIBILITY ERROR:", error);
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+// DELETE PROPERTY (ADMIN ONLY)
+router.delete("/admin/:id", authMiddleware, ensureAdmin, async (req, res) => {
+  try {
+    const propertyId = Number(req.params.id);
+
+    if (!propertyId) {
+      return res.status(400).json({ message: "Invalid property id" });
+    }
+
+    const result = await pool.query(
+      `DELETE FROM properties
+       WHERE property_id = $1
+       RETURNING property_id`,
+      [propertyId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
+    return res.json({ message: "Property deleted successfully", property_id: propertyId });
+  } catch (error) {
+    console.error("ADMIN_DELETE_PROPERTY ERROR:", error);
+    return res.status(500).json({ error: error.message });
   }
 });
 

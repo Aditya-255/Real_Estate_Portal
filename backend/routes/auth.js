@@ -27,6 +27,16 @@ const ensureUserRoleDefault = pool.query(`
 const normalizeRole = (roleValue) =>
   (roleValue || "user").toString().trim().toLowerCase();
 
+const ensureAdmin = (req, res, next) => {
+  const requesterRole = normalizeRole(req.user?.role);
+
+  if (requesterRole !== "admin") {
+    return res.status(403).json({ message: "Admin access required" });
+  }
+
+  return next();
+};
+
 ensureUserProfileColumns.catch((err) => {
   console.error("Failed to ensure user profile columns:", err);
 });
@@ -157,6 +167,160 @@ router.get("/me", require("../middleware/authMiddleware"), async (req, res) => {
 
   res.json({ user });
 });
+
+// GET ALL USERS (ADMIN ONLY)
+router.get(
+  "/users",
+  require("../middleware/authMiddleware"),
+  ensureAdmin,
+  async (_, res) => {
+    try {
+      const result = await pool.query(
+        `SELECT
+           u.user_id,
+           u.full_name,
+           u.email,
+           u.phone,
+           u.city,
+           u.role,
+           u.created_at,
+           COALESCE(
+             COUNT(*) FILTER (
+               WHERE p.property_id IS NOT NULL
+               AND LOWER(COALESCE(p.purpose, '')) IN ('sale', 'for sale')
+             ),
+             0
+           )::INT AS properties_for_sale,
+           COALESCE(
+             COUNT(*) FILTER (
+               WHERE p.property_id IS NOT NULL
+               AND LOWER(COALESCE(p.purpose, '')) IN ('rent', 'for rent')
+             ),
+             0
+           )::INT AS properties_for_rent
+         FROM users u
+         LEFT JOIN properties p ON p.user_id = u.user_id
+         GROUP BY u.user_id
+         ORDER BY u.created_at DESC NULLS LAST, u.user_id DESC`
+      );
+
+      const users = result.rows.map((user) => ({
+        ...user,
+        role: normalizeRole(user.role),
+      }));
+
+      return res.json({ users });
+    } catch (err) {
+      console.error("GET_USERS ERROR:", err);
+      return res.status(500).json({ message: "Server error" });
+    }
+  }
+);
+
+// UPDATE USER (ADMIN ONLY)
+router.put(
+  "/users/:id",
+  require("../middleware/authMiddleware"),
+  ensureAdmin,
+  async (req, res) => {
+    try {
+      const userId = Number(req.params.id);
+      const { full_name, email, phone, city, role } = req.body;
+
+      if (!userId) {
+        return res.status(400).json({ message: "Invalid user id." });
+      }
+
+      const cleanedName = (full_name || "").trim();
+      const cleanedEmail = (email || "").toLowerCase().trim();
+      const cleanedPhone = (phone || "").trim();
+      const cleanedCity = (city || "").trim();
+      const cleanedRole = normalizeRole(role);
+
+      if (!cleanedName || !cleanedEmail || !cleanedPhone || !cleanedCity) {
+        return res.status(400).json({ message: "Name, email, phone and city are required." });
+      }
+
+      if (!["admin", "user"].includes(cleanedRole)) {
+        return res.status(400).json({ message: "Role must be admin or user." });
+      }
+
+      const emailInUse = await pool.query(
+        "SELECT user_id FROM users WHERE email = $1 AND user_id <> $2",
+        [cleanedEmail, userId]
+      );
+
+      if (emailInUse.rows.length > 0) {
+        return res.status(400).json({ message: "Email already in use." });
+      }
+
+      const result = await pool.query(
+        `UPDATE users
+         SET full_name = $1,
+             email = $2,
+             phone = $3,
+             city = $4,
+             role = $5,
+             updated_at = NOW()
+         WHERE user_id = $6
+         RETURNING user_id, full_name, email, phone, city, role, created_at`,
+        [cleanedName, cleanedEmail, cleanedPhone, cleanedCity, cleanedRole, userId]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({ message: "User not found." });
+      }
+
+      return res.json({
+        message: "User updated successfully",
+        user: {
+          ...result.rows[0],
+          role: normalizeRole(result.rows[0].role),
+        },
+      });
+    } catch (err) {
+      console.error("UPDATE_USER_ADMIN ERROR:", err);
+      return res.status(500).json({ message: "Server error" });
+    }
+  }
+);
+
+// DELETE USER (ADMIN ONLY)
+router.delete(
+  "/users/:id",
+  require("../middleware/authMiddleware"),
+  ensureAdmin,
+  async (req, res) => {
+    try {
+      const userId = Number(req.params.id);
+      const requesterUserId = req.user?.user_id ?? req.user?.id;
+
+      if (!userId) {
+        return res.status(400).json({ message: "Invalid user id." });
+      }
+
+      if (Number(requesterUserId) === userId) {
+        return res.status(400).json({ message: "You cannot delete your own account." });
+      }
+
+      await pool.query("DELETE FROM properties WHERE user_id = $1", [userId]);
+
+      const result = await pool.query(
+        "DELETE FROM users WHERE user_id = $1 RETURNING user_id",
+        [userId]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({ message: "User not found." });
+      }
+
+      return res.json({ message: "User deleted successfully.", user_id: userId });
+    } catch (err) {
+      console.error("DELETE_USER_ADMIN ERROR:", err);
+      return res.status(500).json({ message: "Server error" });
+    }
+  }
+);
 
 // UPDATE PROFILE
 router.put("/me", require("../middleware/authMiddleware"), async (req, res) => {

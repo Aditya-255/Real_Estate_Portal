@@ -10,6 +10,7 @@ const UserEditModal = ({ user, onClose, onSave }) => {
     role: "user",
   });
   const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -52,7 +53,7 @@ const UserEditModal = ({ user, onClose, onSave }) => {
     return nextErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
@@ -61,8 +62,18 @@ const UserEditModal = ({ user, onClose, onSave }) => {
       return;
     }
 
-    onSave({ ...user, ...form });
-    onClose();
+    try {
+      setSaving(true);
+      await onSave({ ...user, ...form });
+      onClose();
+    } catch (error) {
+      setErrors((prev) => ({
+        ...prev,
+        general: error?.message || "Failed to update user.",
+      }));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const inputClass =
@@ -92,6 +103,10 @@ const UserEditModal = ({ user, onClose, onSave }) => {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
+          {errors.general ? (
+            <p className="text-xs text-red-600">{errors.general}</p>
+          ) : null}
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">Full Name</label>
@@ -144,16 +159,18 @@ const UserEditModal = ({ user, onClose, onSave }) => {
           <button
             type="button"
             onClick={onClose}
+            disabled={saving}
             className="text-sm font-semibold text-gray-500 px-4 py-2 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
+            disabled={saving}
             className="inline-flex items-center gap-2 bg-[#1DD1A11A] text-[#1DD1A1] border border-[#1DD1A1]/20 text-sm font-semibold px-5 py-2 rounded-xl hover:bg-[#1DD1A1] hover:text-white transition-colors duration-150"
           >
             <Save size={14} />
-            Save Changes
+            {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>
       </div>

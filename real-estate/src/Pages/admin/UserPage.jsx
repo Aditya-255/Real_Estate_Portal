@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Users, UserPlus, CircleDot } from "lucide-react";
 import UserFilters from "../../components/admin/users/UserFilters";
 import UserTable from "../../components/admin/users/UserTable";
@@ -8,21 +8,85 @@ import UserEditModal from "../../components/admin/users/UserEditModal";
 import AddAdminModal from "../../components/admin/users/AddAdminModal";
 import Sidebar from "../../components/admin/Sidebar";
 import TopBar from "../../components/admin/TopBar";
-import { USERS_DATA } from "../../data/userData";
 
 const ITEMS_PER_PAGE = 100;
 const pageTitles = {
     "/user-page": "Users",
 };  
 
+const formatRegisteredDate = (rawDate) => {
+    if (!rawDate) return "-";
+    return new Date(rawDate).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    });
+};
+
+const mapApiUserToTableUser = (user) => ({
+    id: user.user_id,
+    name: user.full_name || "N/A",
+    email: user.email || "-",
+    phone: user.phone || "-",
+    city: user.city || "-",
+    role: (user.role || "user").toLowerCase(),
+    propertiesForSale: Number(user.properties_for_sale || 0),
+    propertiesForRent: Number(user.properties_for_rent || 0),
+    registered: formatRegisteredDate(user.created_at),
+});
+
 const UsersPage = () => {
-    const [users, setUsers] = useState(USERS_DATA);
+    const [users, setUsers] = useState([]);
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState("All");
     const [currentPage, setCurrentPage] = useState(1);
     const [viewUser, setViewUser] = useState(null);
     const [editUser, setEditUser] = useState(null);
     const [showAddAdmin, setShowAddAdmin] = useState(false);
+    const [loadingUsers, setLoadingUsers] = useState(true);
+    const [fetchError, setFetchError] = useState("");
+
+    useEffect(() => {
+        const fetchUsers = async () => {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                setFetchError("Please login as admin to view users.");
+                setLoadingUsers(false);
+                return;
+            }
+
+            try {
+                setFetchError("");
+                const response = await fetch("http://localhost:5000/api/auth/users", {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    setFetchError(data?.message || "Failed to fetch users.");
+                    setUsers([]);
+                    return;
+                }
+
+                const mappedUsers = Array.isArray(data.users)
+                    ? data.users.map(mapApiUserToTableUser)
+                    : [];
+
+                setUsers(mappedUsers);
+            } catch (error) {
+                setFetchError("Network error while loading users.");
+                setUsers([]);
+            } finally {
+                setLoadingUsers(false);
+            }
+        };
+
+        fetchUsers();
+    }, []);
 
     const filtered = useMemo(() => {
         return users.filter((u) => {
@@ -47,13 +111,72 @@ const UsersPage = () => {
     const handleSearch = (val) => { setSearch(val); setCurrentPage(1); };
     const handleFilter = (val) => { setFilter(val); setCurrentPage(1); };
 
-    const handleSaveEdit = (updated) => {
-        setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+    const handleSaveEdit = async (updated) => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            throw new Error("Please login as admin.");
+        }
+
+        const response = await fetch(`http://localhost:5000/api/auth/users/${updated.id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+                full_name: updated.name,
+                email: updated.email,
+                phone: updated.phone,
+                city: updated.city,
+                role: updated.role,
+            }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data?.message || "Failed to update user.");
+        }
+
+        const savedUser = mapApiUserToTableUser({
+            ...data.user,
+            properties_for_sale: updated.propertiesForSale,
+            properties_for_rent: updated.propertiesForRent,
+        });
+
+        setUsers((prev) => prev.map((u) => (u.id === savedUser.id ? savedUser : u)));
     };
 
-    const handleDelete = (id) => {
-        if (window.confirm("Are you sure you want to delete this user?")) {
+    const handleDelete = async (id) => {
+        const shouldDelete = window.confirm("Are you sure you want to delete this user?");
+
+        if (!shouldDelete) return;
+
+        const token = localStorage.getItem("token");
+        if (!token) {
+            alert("Please login as admin.");
+            return;
+        }
+
+        try {
+            const response = await fetch(`http://localhost:5000/api/auth/users/${id}`, {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data?.message || "Failed to delete user.");
+                return;
+            }
+
             setUsers((prev) => prev.filter((u) => u.id !== id));
+        } catch (error) {
+            alert("Network error while deleting user.");
         }
     };
 
@@ -111,15 +234,29 @@ const UsersPage = () => {
                     />
 
                     {/* Table */}
+                    {loadingUsers && (
+                        <div className="bg-white rounded-2xl border border-gray-100 py-16 text-center mt-2">
+                            <p className="text-sm text-gray-400">Loading users...</p>
+                        </div>
+                    )}
+
+                    {!loadingUsers && fetchError && (
+                        <div className="bg-white rounded-2xl border border-red-100 py-16 text-center mt-2">
+                            <p className="text-sm text-red-500">{fetchError}</p>
+                        </div>
+                    )}
+
+                    {!loadingUsers && !fetchError && (
                     <UserTable
                         users={paginated}
                         onView={setViewUser}
                         onEdit={setEditUser}
                         onDelete={handleDelete}
                     />
+                    )}
 
                     {/* Pagination */}
-                    {filtered.length > 0 && (
+                    {!loadingUsers && !fetchError && filtered.length > 0 && (
                         <UserPagination
                             currentPage={currentPage}
                             totalPages={totalPages}
@@ -129,7 +266,7 @@ const UsersPage = () => {
                         />
                     )}
 
-                    {filtered.length === 0 && (
+                    {!loadingUsers && !fetchError && filtered.length === 0 && (
                         <div className="bg-white rounded-2xl border border-gray-100 py-16 text-center mt-2">
                             <Users size={36} className="text-gray-200 mx-auto mb-3" />
                             <p className="text-sm text-gray-400">No users found.</p>
