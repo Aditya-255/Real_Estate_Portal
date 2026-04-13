@@ -14,6 +14,9 @@ export default function SignUpPage() {
   });
   const [errors, setErrors] = useState({});
 
+  const normalizeRole = (roleValue) =>
+    (roleValue || "user").toString().trim().toLowerCase();
+
   const validate = () => {
     const nextErrors = {};
 
@@ -83,8 +86,10 @@ export default function SignUpPage() {
     }
 
     // ✅ SAVE LOGIN STATE
+      const normalizedRole = normalizeRole(data?.user?.role);
       localStorage.setItem("isLoggedIn", "true");
-      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("user", JSON.stringify({ ...data.user, role: normalizedRole }));
+      localStorage.setItem("role", normalizedRole);
 
       // optional token (if backend sends)
       localStorage.setItem("token", data.token);
@@ -92,8 +97,11 @@ export default function SignUpPage() {
       // alert
       alert("Account created successfully!");
 
-      // 🔥 reload so navbar updates
-      window.location.href = "/";
+      const userRole = normalizedRole;
+      const redirectPath = userRole === "admin" ? "/admin-dashboard" : "/";
+
+      // reload so navbar updates and land on role-specific panel
+      window.location.href = redirectPath;
 
   } catch (err) {
     console.error("Signup Error:", err);
@@ -169,7 +177,7 @@ export default function SignUpPage() {
       <p className="text-center text-sm text-gray-500 mt-5 font-[Poppins]">
         Already have an account?{" "}
         <button
-          onClick={()=>navigate('/')}
+          onClick={() => navigate('/login')}
           className="font-semibold hover:underline"
           style={{ color: "#10AC84" }}
         >

@@ -1,11 +1,53 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../db/db");
+const path = require("path");
+const fs = require("fs");
+const multer = require("multer");
 
 const authMiddleware = require("../middleware/authMiddleware");
 
+const uploadsDir = path.join(__dirname, "..", "uploads", "properties");
+fs.mkdirSync(uploadsDir, { recursive: true });
+
+const storage = multer.diskStorage({
+  destination: (_, __, callback) => callback(null, uploadsDir),
+  filename: (_, file, callback) => {
+    const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_");
+    callback(null, `${Date.now()}-${safeName}`);
+  },
+});
+
+const upload = multer({ storage });
+
+const parseJsonArray = (value) => {
+  if (Array.isArray(value)) return value;
+  if (!value) return [];
+
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [value];
+    } catch {
+      return [value];
+    }
+  }
+
+  return [value];
+};
+
+const buildImageUrl = (req, fileName) =>
+  `${req.protocol}://${req.get("host")}/uploads/properties/${fileName}`;
+
+const resolveImages = (req) => {
+  const uploadedImages = (req.files || []).map((file) => buildImageUrl(req, file.filename));
+  const existingImages = parseJsonArray(req.body.existingImages).filter(Boolean);
+
+  return [...existingImages, ...uploadedImages];
+};
+
 // ADD PROPERTY
-router.post("/add", authMiddleware, async (req, res) => {
+router.post("/add", authMiddleware, upload.array("images", 10), async (req, res) => {
   try {
     const user_id = req.user?.user_id ?? req.user?.id;
 
@@ -33,8 +75,8 @@ router.post("/add", authMiddleware, async (req, res) => {
       availability,
       priceNegotiable,
       description,
-      images,
     } = req.body;
+    const images = resolveImages(req);
 
     const result = await pool.query(
       `INSERT INTO properties (
@@ -106,7 +148,7 @@ router.get("/my", authMiddleware, async (req, res) => {
 });
 
 // UPDATE PROPERTY
-router.put("/:id", authMiddleware, async (req, res) => {
+router.put("/:id", authMiddleware, upload.array("images", 10), async (req, res) => {
   try {
     const user_id = req.user?.user_id ?? req.user?.id;
     const propertyId = Number(req.params.id);
@@ -136,8 +178,8 @@ router.put("/:id", authMiddleware, async (req, res) => {
       availability,
       priceNegotiable,
       description,
-      images,
     } = req.body;
+    const images = resolveImages(req);
 
     const result = await pool.query(
       `UPDATE properties

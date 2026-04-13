@@ -8,6 +8,15 @@ const navItems = [
 
 const Sidebar = ({ activePage}) => {
   const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("role");
+    navigate("/login", { replace: true });
+  };
+
   return (
     <aside
       className="w-60 min-h-screen bg-[#1A2E3B] flex flex-col fixed left-0 top-0 bottom-0 z-20"
@@ -52,7 +61,10 @@ const Sidebar = ({ activePage}) => {
 
       {/* Logout */}
       <div className="px-4 py-5 border-t border-white/10">
-        <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white/60 hover:text-white hover:bg-white/5 transition-colors duration-150">
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white/60 hover:text-white hover:bg-white/5 transition-colors duration-150"
+        >
           <LogOut size={18} className="text-white/50" />
           Logout
         </button>

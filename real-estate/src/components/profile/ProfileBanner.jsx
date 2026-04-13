@@ -7,6 +7,7 @@ const ProfileBanner = ({ user , handleLogout}) => {
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    localStorage.removeItem("role");
 
     if (handleLogout) {
       handleLogout();

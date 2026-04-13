@@ -15,6 +15,9 @@ export default function LoginPage() {
   });
   const [errors, setErrors] = useState({});
 
+  const normalizeRole = (roleValue) =>
+    (roleValue || "user").toString().trim().toLowerCase();
+
   const validate = () => {
     const nextErrors = {};
 
@@ -63,14 +66,19 @@ export default function LoginPage() {
 
     // Store token & user info
     // Store token & user info
+      const normalizedRole = normalizeRole(data?.user?.role);
       localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("user", JSON.stringify({ ...data.user, role: normalizedRole }));
+      localStorage.setItem("role", normalizedRole);
       localStorage.setItem("isLoggedIn", "true"); // ✅ ADD THIS LINE
 
       alert(`Welcome back, ${data.user.full_name}!`);
 
-      // refresh page to update navbar
-      window.location.href = "/";
+      const userRole = normalizedRole;
+      const redirectPath = userRole === "admin" ? "/admin-dashboard" : "/";
+
+      // refresh page to update navbar and land on role-specific panel
+      window.location.href = redirectPath;
 
   // eslint-disable-next-line no-unused-vars
   } catch (err) { 

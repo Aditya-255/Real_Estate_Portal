@@ -5,17 +5,36 @@ import ProfileMenu from './ProfileMenu'; // adjust path as needed
 
 const Navbar = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const raw = localStorage.getItem("user");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
 
 useEffect(() => {
-  const checkLogin = () => {
+  const syncAuthState = () => {
       setIsLoggedIn(localStorage.getItem("isLoggedIn") === "true");
+
+      try {
+        const raw = localStorage.getItem("user");
+        setCurrentUser(raw ? JSON.parse(raw) : null);
+      } catch {
+        setCurrentUser(null);
+      }
     };
 
-    checkLogin();
+    syncAuthState();
 
-    window.addEventListener("storage", checkLogin);
+    window.addEventListener("storage", syncAuthState);
+    window.addEventListener("user-updated", syncAuthState);
 
-    return () => window.removeEventListener("storage", checkLogin);
+    return () => {
+      window.removeEventListener("storage", syncAuthState);
+      window.removeEventListener("user-updated", syncAuthState);
+    };
   }, []);
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef(null);
@@ -34,10 +53,15 @@ useEffect(() => {
 
   const handleLogout = () => {
     localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('user');
     setIsLoggedIn(false);
+    setCurrentUser(null);
     setShowMenu(false);
+    window.dispatchEvent(new Event("user-updated"));
     navigate('/');
   };
+
+  const avatarUrl = currentUser?.avatar || "https://i.pravatar.cc/40";
 
   return (
     <div>
@@ -93,8 +117,11 @@ useEffect(() => {
               /* Profile Icon + Dropdown */
               <div className="relative" ref={menuRef}>
                 <img
-                  src="https://i.pravatar.cc/40"
+                  src={avatarUrl}
                   alt="profile"
+                  onError={(e) => {
+                    e.currentTarget.src = "https://i.pravatar.cc/40";
+                  }}
                   onClick={() => setShowMenu((prev) => !prev)}
                   className="w-9 h-9 rounded-full cursor-pointer hover:ring-2 hover:ring-teal-500 transition"
                 />
