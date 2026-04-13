@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Building2 } from "lucide-react";
 import PropertyFilters from "../../components/admin/properties/PropertyFilters";
 import PropertyTable from "../../components/admin/properties/PropertyTable";
@@ -6,96 +6,102 @@ import PropertyPagination from "../../components/admin/properties/PropertyPagina
 import PropertyViewModal from "../../components/admin/properties/PropertyViewModal";
 import Sidebar from "../../components/admin/Sidebar";
 import TopBar from "../../components/admin/TopBar";
-import { PROPERTIES_DATA  } from "../../data/propertiesData";
 
 const ITEMS_PER_PAGE = 100;
 
-const initialProperties = [
-  {
-    id: 1,
-    title: "Green Valley Villa",
-    subtitle: "Villa · 3 BHK · 1800 sq ft",
-    owner: "Rohan Mehta",
-    purpose: "SALE",
-    location: "Rajkot, Kalawad Rd",
-    price: "₹1.2 Cr",
-    listedOn: "18 Feb 2026",
-    status: "Active",
-  },
-  {
-    id: 2,
-    title: "Sky Tower Apt 4B",
-    subtitle: "Apartment · 2 BHK · 950 sq ft",
-    owner: "Priya Sharma",
-    purpose: "RENT",
-    location: "Ahmedabad, Navrangpura",
-    price: "₹18,000/mo",
-    listedOn: "17 Feb 2026",
-    status: "Active",
-  },
-  {
-    id: 3,
-    title: "Sunrise Plot – 12",
-    subtitle: "Plot · 1200 sq ft",
-    owner: "Amit Patel",
-    purpose: "SALE",
-    location: "Surat, Vesu",
-    price: "₹18 L",
-    listedOn: "15 Feb 2026",
-    status: "Sold",
-  },
-  {
-    id: 4,
-    title: "Blue Lake Cottage",
-    subtitle: "Bungalow · 4 BHK · 2200 sq ft",
-    owner: "Karan Singhvi",
-    purpose: "SALE",
-    location: "Vadodara, Alkapuri",
-    price: "₹78 L",
-    listedOn: "12 Feb 2026",
-    status: "Hidden",
-  },
-  {
-    id: 5,
-    title: "Prime Commercial Space",
-    subtitle: "Commercial · 3200 sq ft",
-    owner: "Meena Trivedi",
-    purpose: "RENT",
-    location: "Ahmedabad, SG Highway",
-    price: "₹55,000/mo",
-    listedOn: "10 Feb 2026",
-    status: "Active",
-  },
-  {
-    id: 6,
-    title: "Hill View Bungalow",
-    subtitle: "Bungalow · 5 BHK · 3400 sq ft",
-    owner: "Devraj Shah",
-    purpose: "SALE",
-    location: "Rajkot, University Rd",
-    price: "₹2.4 Cr",
-    listedOn: "08 Feb 2026",
-    status: "Active",
-  },
-  {
-    id: 7,
-    title: "City Centre Studio",
-    subtitle: "Studio · 1 BHK · 480 sq ft",
-    owner: "Nisha Kapoor",
-    purpose: "RENT",
-    location: "Ahmedabad, CG Road",
-    price: "₹12,000/mo",
-    listedOn: "05 Feb 2026",
-    status: "Active",
-  },
-];
+const formatListedOn = (rawDate) => {
+  if (!rawDate) return "-";
+  return new Date(rawDate).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const formatPurpose = (purposeValue) => {
+  const raw = (purposeValue || "").toString().trim().toLowerCase();
+  if (raw.includes("rent")) return "RENT";
+  return "SALE";
+};
+
+const formatPrice = (price) => {
+  if (price === null || price === undefined || price === "") return "-";
+  return Number(price).toLocaleString("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  });
+};
+
+const mapStatus = (property) => {
+  if (property.is_hidden) return "Hidden";
+  const availability = (property.availability || "").toString().trim().toLowerCase();
+  if (availability === "sold") return "Sold";
+  return "Active";
+};
+
+const mapApiPropertyToTable = (property) => ({
+  id: property.property_id,
+  title: property.title || "Untitled Property",
+  subtitle: `${property.property_type || "Property"} · ${property.bedrooms || 0} BHK · ${property.area_size || 0} sq ft`,
+  owner: property.owner_name || "Unknown",
+  purpose: formatPurpose(property.purpose),
+  location: [property.city, property.locality].filter(Boolean).join(", ") || "-",
+  price: formatPrice(property.price),
+  listedOn: formatListedOn(property.created_at),
+  status: mapStatus(property),
+});
 
 const PropertiesPage = () => {
-  const [properties, setProperties] = useState(initialProperties);
+  const [properties, setProperties] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [viewProperty, setViewProperty] = useState(null);
+  const [loadingProperties, setLoadingProperties] = useState(true);
+  const [fetchError, setFetchError] = useState("");
+
+  useEffect(() => {
+    const fetchProperties = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        setFetchError("Please login as admin to view properties.");
+        setLoadingProperties(false);
+        return;
+      }
+
+      try {
+        setFetchError("");
+        const response = await fetch("http://localhost:5000/api/property/admin/all", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          setFetchError(data?.message || data?.error || "Failed to fetch properties.");
+          setProperties([]);
+          return;
+        }
+
+        const mappedProperties = Array.isArray(data.properties)
+          ? data.properties.map(mapApiPropertyToTable)
+          : [];
+
+        setProperties(mappedProperties);
+      } catch (error) {
+        setFetchError("Network error while loading properties.");
+        setProperties([]);
+      } finally {
+        setLoadingProperties(false);
+      }
+    };
+
+    fetchProperties();
+  }, []);
 
   const filtered = useMemo(() => {
     return properties.filter((p) => {
@@ -117,25 +123,70 @@ const PropertiesPage = () => {
   const handleSearch = (val) => { setSearch(val); setCurrentPage(1); };
   const handleFilter = (val) => { setFilter(val); setCurrentPage(1); };
 
-  const handleToggleHide = (id) => {
-    setProperties((prev) =>
-      prev.map((p) =>
-        p.id === id ? { ...p, status: p.status === "Hidden" ? "Active" : "Hidden" } : p
-      )
-    );
-  };
+  const handleToggleHide = async (id) => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Please login as admin.");
+      return;
+    }
 
-  const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this property?")) {
-      setProperties((prev) => prev.filter((p) => p.id !== id));
+    try {
+      const response = await fetch(`http://localhost:5000/api/property/admin/${id}/visibility`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data?.message || data?.error || "Failed to update visibility.");
+        return;
+      }
+
+      const isHidden = Boolean(data?.property?.is_hidden);
+      setProperties((prev) =>
+        prev.map((p) =>
+          p.id === id ? { ...p, status: isHidden ? "Hidden" : "Active" } : p
+        )
+      );
+    } catch (error) {
+      alert("Network error while updating visibility.");
     }
   };
 
-  const handleRestore = (id) => {
-    setProperties((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, status: "Active" } : p))
-    );
+  const handleDelete = async (id) => {
+    const shouldDelete = window.confirm("Are you sure you want to delete this property?");
+    if (!shouldDelete) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Please login as admin.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`http://localhost:5000/api/property/admin/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data?.message || data?.error || "Failed to delete property.");
+        return;
+      }
+
+      setProperties((prev) => prev.filter((p) => p.id !== id));
+    } catch (error) {
+      alert("Network error while deleting property.");
+    }
   };
+
+  const handleRestore = (id) => handleToggleHide(id);
 
   const pageTitles = {
     "/property-page": "Properties",
@@ -171,17 +222,31 @@ const PropertiesPage = () => {
             onFilter={handleFilter}
           />
 
+          {loadingProperties && (
+            <div className="bg-white rounded-2xl border border-gray-100 py-16 text-center">
+              <p className="text-sm text-gray-400">Loading properties...</p>
+            </div>
+          )}
+
+          {!loadingProperties && fetchError && (
+            <div className="bg-white rounded-2xl border border-red-100 py-16 text-center">
+              <p className="text-sm text-red-500">{fetchError}</p>
+            </div>
+          )}
+
           {/* Table */}
-          <PropertyTable
-            properties={paginated}
-            onView={setViewProperty}
-            onToggleHide={handleToggleHide}
-            onDelete={handleDelete}
-            onRestore={handleRestore}
-          />
+          {!loadingProperties && !fetchError && (
+            <PropertyTable
+              properties={paginated}
+              onView={setViewProperty}
+              onToggleHide={handleToggleHide}
+              onDelete={handleDelete}
+              onRestore={handleRestore}
+            />
+          )}
 
           {/* Pagination */}
-          {filtered.length > 0 && (
+          {!loadingProperties && !fetchError && filtered.length > 0 && (
             <PropertyPagination
               currentPage={currentPage}
               totalPages={totalPages}
@@ -191,7 +256,7 @@ const PropertiesPage = () => {
             />
           )}
 
-          {filtered.length === 0 && (
+          {!loadingProperties && !fetchError && filtered.length === 0 && (
             <div className="bg-white rounded-2xl border border-gray-100 py-16 text-center">
               <Building2 size={36} className="text-gray-200 mx-auto mb-3" />
               <p className="text-sm text-gray-400">No properties found.</p>
