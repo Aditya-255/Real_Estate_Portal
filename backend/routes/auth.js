@@ -217,6 +217,49 @@ router.get(
   }
 );
 
+// GET RECENT USERS (ADMIN ONLY)
+router.get(
+  "/users/recent",
+  require("../middleware/authMiddleware"),
+  ensureAdmin,
+  async (req, res) => {
+    try {
+      const requestedLimit = Number(req.query.limit);
+      const limit = Number.isFinite(requestedLimit) && requestedLimit > 0
+        ? Math.min(requestedLimit, 50)
+        : 10;
+
+      const result = await pool.query(
+        `SELECT
+           u.user_id,
+           u.full_name,
+           u.email,
+           u.phone,
+           u.city,
+           u.role,
+           u.created_at,
+           COALESCE(COUNT(p.property_id), 0)::INT AS total_properties
+         FROM users u
+         LEFT JOIN properties p ON p.user_id = u.user_id
+         GROUP BY u.user_id
+         ORDER BY u.created_at DESC NULLS LAST, u.user_id DESC
+         LIMIT $1`,
+        [limit]
+      );
+
+      const users = result.rows.map((user) => ({
+        ...user,
+        role: normalizeRole(user.role),
+      }));
+
+      return res.json({ users });
+    } catch (err) {
+      console.error("GET_RECENT_USERS ERROR:", err);
+      return res.status(500).json({ message: "Server error" });
+    }
+  }
+);
+
 // UPDATE USER (ADMIN ONLY)
 router.put(
   "/users/:id",

@@ -185,6 +185,69 @@ router.get("/admin/all", authMiddleware, ensureAdmin, async (_, res) => {
   }
 });
 
+// GET RECENT PROPERTIES (ADMIN ONLY)
+router.get("/admin/recent", authMiddleware, ensureAdmin, async (req, res) => {
+  try {
+    const requestedLimit = Number(req.query.limit);
+    const limit = Number.isFinite(requestedLimit) && requestedLimit > 0
+      ? Math.min(requestedLimit, 50)
+      : 10;
+
+    const result = await pool.query(
+      `SELECT
+         p.property_id,
+         p.title,
+         p.purpose,
+         p.price,
+         p.availability,
+         p.is_hidden,
+         p.created_at
+       FROM properties p
+       ORDER BY p.created_at DESC NULLS LAST, p.property_id DESC
+       LIMIT $1`,
+      [limit]
+    );
+
+    return res.json({ properties: result.rows });
+  } catch (error) {
+    console.error("ADMIN_GET_RECENT_PROPERTIES ERROR:", error);
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+// GET DASHBOARD STATS (ADMIN ONLY)
+router.get("/admin/stats", authMiddleware, ensureAdmin, async (_, res) => {
+  try {
+    const [usersCountResult, propertiesCountResult, soldCountResult, activeCountResult] = await Promise.all([
+      pool.query("SELECT COUNT(*)::INT AS total_users FROM users"),
+      pool.query("SELECT COUNT(*)::INT AS total_properties FROM properties"),
+      pool.query(
+        `SELECT COUNT(*)::INT AS sold_properties
+         FROM properties
+         WHERE LOWER(COALESCE(availability, '')) = 'sold'`
+      ),
+      pool.query(
+        `SELECT COUNT(*)::INT AS active_listings
+         FROM properties
+         WHERE COALESCE(is_hidden, FALSE) = FALSE
+           AND LOWER(COALESCE(availability, 'active')) <> 'sold'`
+      ),
+    ]);
+
+    return res.json({
+      stats: {
+        total_users: usersCountResult.rows[0]?.total_users || 0,
+        total_properties: propertiesCountResult.rows[0]?.total_properties || 0,
+        active_listings: activeCountResult.rows[0]?.active_listings || 0,
+        sold_properties: soldCountResult.rows[0]?.sold_properties || 0,
+      },
+    });
+  } catch (error) {
+    console.error("ADMIN_DASHBOARD_STATS ERROR:", error);
+    return res.status(500).json({ error: error.message });
+  }
+});
+
 // TOGGLE PROPERTY VISIBILITY (ADMIN ONLY)
 router.patch("/admin/:id/visibility", authMiddleware, ensureAdmin, async (req, res) => {
   try {

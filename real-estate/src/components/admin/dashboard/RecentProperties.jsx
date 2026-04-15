@@ -1,14 +1,4 @@
 import { Building2, ArrowRight } from "lucide-react";
-import { PROPERTIES_DATA } from "../../../data/propertiesData"
-
-
-// const properties = [
-//   { title: "Green Valley Villa", purpose: "SALE", price: "₹1.2 Cr", status: "Active" },
-//   { title: "Sky Tower Apt 4B", purpose: "RENT", price: "₹18,000/mo", status: "Active" },
-//   { title: "Sunrise Plot – 12", purpose: "SALE", price: "₹18 L", status: "Active" },
-//   { title: "Blue Lake Cottage", purpose: "SALE", price: "₹78 L", status: "Sold" },
-//   { title: "Prime Commercial", purpose: "RENT", price: "₹55,000/mo", status: "Active" },
-// ];
 
 const PurposeBadge = ({ type }) => {
   const isRent = type === "RENT";
@@ -37,7 +27,42 @@ const StatusBadge = ({ status }) => {
   );
 };
 
-const RecentProperties = () => {
+const mapStatus = (property) => {
+  if (property?.is_hidden) return "Hidden";
+  if ((property?.availability || "").toString().trim().toLowerCase() === "sold") return "Sold";
+  return "Active";
+};
+
+const formatPurpose = (purposeValue) => {
+  const raw = (purposeValue || "").toString().trim().toLowerCase();
+  return raw.includes("rent") ? "RENT" : "SALE";
+};
+
+const formatPrice = (priceValue) => {
+  if (priceValue === null || priceValue === undefined || priceValue === "") return "-";
+  return Number(priceValue).toLocaleString("en-IN");
+};
+
+const RecentProperties = ({ properties = [], loading = false }) => {
+  const rows = properties.slice(0, 10);
+
+  if (loading) {
+    return (
+      <div
+        className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6"
+        style={{ fontFamily: "'Poppins', sans-serif" }}
+      >
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2">
+            <Building2 size={18} className="text-[#10AC84]" />
+            <h2 className="text-base font-bold text-gray-800">Recent Properties</h2>
+          </div>
+        </div>
+        <p className="text-sm text-gray-400">Loading recent properties...</p>
+      </div>
+    );
+  }
+
   return (
     <div
       className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6"
@@ -70,24 +95,34 @@ const RecentProperties = () => {
           </tr>
         </thead>
         <tbody>
-          {PROPERTIES_DATA.map((p, i) => (
+          {rows.map((p, i) => {
+            const purpose = formatPurpose(p.purpose);
+            const status = mapStatus(p);
+            return (
             <tr
-              key={i}
+              key={p.property_id || i}
               className="border-b border-gray-50 last:border-0 hover:bg-gray-50/50 transition-colors"
             >
               <td className="py-3.5 text-sm text-gray-700 font-medium">
-                {/* {p.title} */}
-                {p.title.length > 20 ? p.title.slice(0, 20) + "..." : p.title}
+                {(p.title || "").length > 20 ? `${p.title.slice(0, 20)}...` : (p.title || "-")}
               </td>
               <td className="py-3.5">
-                <PurposeBadge type={p.listingType} />
+                <PurposeBadge type={purpose} />
               </td>
-              <td className="py-3.5 text-sm text-gray-600">₹ {p.price.toLocaleString("en-IN")}</td>
+              <td className="py-3.5 text-sm text-gray-600">₹ {formatPrice(p.price)}</td>
               <td className="py-3.5 text-center">
-                <StatusBadge status={p.status} />
+                <StatusBadge status={status} />
               </td>
             </tr>
-          ))}
+            );
+          })}
+          {rows.length === 0 && (
+            <tr>
+              <td colSpan={4} className="py-5 text-sm text-gray-400 text-center">
+                No recent properties found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>
