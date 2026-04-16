@@ -3,7 +3,10 @@ import { FaMapMarkerAlt } from "react-icons/fa";
 const inputClass =
   "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2ec4a9] focus:border-transparent transition";
 
-const AddressInformation = ({ formData, onChange }) => {
+const AddressInformation = ({ formData, onChange, errors = {} }) => {
+  const getFieldClass = (fieldName) =>
+    `${inputClass} ${errors[fieldName] ? "border-red-500 focus:ring-red-500" : ""}`;
+
   return (
     <div className="bg-white rounded-2xl shadow-sm p-8">
       {/* Section Title */}
@@ -27,8 +30,9 @@ const AddressInformation = ({ formData, onChange }) => {
           value={formData.street}
           onChange={onChange}
           placeholder="123 Main Street, Apt 4B"
-          className={inputClass}
+          className={getFieldClass("street")}
         />
+        {errors.street ? <p className="text-xs text-red-600 mt-1">{errors.street}</p> : null}
       </div>
 
       {/* City + State */}
@@ -43,8 +47,9 @@ const AddressInformation = ({ formData, onChange }) => {
             value={formData.city}
             onChange={onChange}
             placeholder="New York"
-            className={inputClass}
+            className={getFieldClass("city")}
           />
+          {errors.city ? <p className="text-xs text-red-600 mt-1">{errors.city}</p> : null}
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -56,8 +61,9 @@ const AddressInformation = ({ formData, onChange }) => {
             value={formData.state}
             onChange={onChange}
             placeholder="NY"
-            className={inputClass}
+            className={getFieldClass("state")}
           />
+          {errors.state ? <p className="text-xs text-red-600 mt-1">{errors.state}</p> : null}
         </div>
       </div>
 
@@ -73,8 +79,9 @@ const AddressInformation = ({ formData, onChange }) => {
             value={formData.zip}
             onChange={onChange}
             placeholder="10001"
-            className={inputClass}
+            className={getFieldClass("zip")}
           />
+          {errors.zip ? <p className="text-xs text-red-600 mt-1">{errors.zip}</p> : null}
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -84,7 +91,7 @@ const AddressInformation = ({ formData, onChange }) => {
             name="country"
             value={formData.country}
             onChange={onChange}
-            className={inputClass}
+            className={getFieldClass("country")}
           >
             <option value="United States">United States</option>
             <option value="United Kingdom">United Kingdom</option>
@@ -93,6 +100,7 @@ const AddressInformation = ({ formData, onChange }) => {
             <option value="India">India</option>
             <option value="Other">Other</option>
           </select>
+          {errors.country ? <p className="text-xs text-red-600 mt-1">{errors.country}</p> : null}
         </div>
       </div>
     </div>

@@ -1,14 +1,37 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaUser } from "react-icons/fa";
 
-const ProfileHeader = () => {
-  const [preview, setPreview] = useState(null);
+const MAX_AVATAR_SIZE_MB = 8;
+
+const ProfileHeader = ({ avatar, onAvatarChange }) => {
+  const [preview, setPreview] = useState(avatar || "");
+
+  useEffect(() => {
+    setPreview(avatar || "");
+  }, [avatar]);
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      setPreview(URL.createObjectURL(file));
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      return;
     }
+
+    if (file.size > MAX_AVATAR_SIZE_MB * 1024 * 1024) {
+      alert(`Image size must be less than ${MAX_AVATAR_SIZE_MB}MB.`);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+      setPreview(dataUrl);
+      onAvatarChange?.(dataUrl);
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
