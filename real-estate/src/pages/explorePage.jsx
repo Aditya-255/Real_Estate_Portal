@@ -1,30 +1,110 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import SearchBar from "../components/explore/SearchBar";
 import ResultsHeader from "../components/explore/ResultsHeader";
 import PropertyGrid from "../components/explore/PropertyGrid";
 import ShowMoreButton from "../components/explore/ShowMoreButton";
-import { PROPERTIES_DATA, PROPERTY_COUNT } from "../data/propertiesData";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
 
 const ITEMS_PER_PAGE = 9;
 
 const ExplorePage = () => {
+  const [propertiesData, setPropertiesData] = useState([]);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
   const [sortValue, setSortValue] = useState("default");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  
+  // Search Filters state
+  const [searchFilters, setSearchFilters] = useState({
+    location: "",
+    propertyType: "",
+    bedrooms: "",
+    price: "",
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const propsRes = await axios.get("http://localhost:5000/api/property");
+        if (propsRes.data && propsRes.data.properties) {
+          const formatted = propsRes.data.properties.map(p => {
+            let safeImg = "https://via.placeholder.com/400x300?text=No+Image";
+            if (Array.isArray(p.images) && p.images.length > 0) {
+              safeImg = p.images[0];
+            } else if (typeof p.images === "string") {
+              if (p.images.startsWith("{")) {
+                safeImg = p.images.replace(/^{|}$/g, '').split(',')[0].replace(/^"|"$/g, '');
+              } else if (p.images.startsWith("[")) {
+                try { safeImg = JSON.parse(p.images)[0]; } catch(e){ safeImg = p.images; }
+              } else {
+                safeImg = p.images;
+              }
+            }
+
+            return {
+              id: p.property_id,
+              title: p.title,
+              price: Number(p.price) || 0,
+              location: p.locality || p.city,
+              image: safeImg,
+              listingType: (p.purpose && p.purpose.toLowerCase().includes("rent")) ? "rent" : "sale",
+              propertyType: p.property_type || "",
+              bedrooms: p.bedrooms || "",
+            };
+          });
+          setPropertiesData(formatted);
+        }
+      } catch (err) {
+        console.error("Explore fetch error:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
 
   const getSortedProperties = () => {
-    const data = [...PROPERTIES_DATA];
+    let data = [...propertiesData];
+
+    // --- Search Filters ---
+    if (searchFilters.location) {
+      const q = searchFilters.location.toLowerCase();
+      data = data.filter(p => (p.location && p.location.toLowerCase().includes(q)) || (p.title && p.title.toLowerCase().includes(q)));
+    }
+    if (searchFilters.propertyType) {
+      data = data.filter(p => p.propertyType && p.propertyType.toLowerCase() === searchFilters.propertyType.toLowerCase());
+    }
+    if (searchFilters.bedrooms) {
+      if (searchFilters.bedrooms === "5") {
+        data = data.filter(p => Number(p.bedrooms) >= 5);
+      } else {
+        data = data.filter(p => String(p.bedrooms) === searchFilters.bedrooms);
+      }
+    }
+    if (searchFilters.price) {
+      if (searchFilters.price === "6000000+") {
+        data = data.filter(p => p.price >= 6000000);
+      } else {
+        const [min, max] = searchFilters.price.split("-").map(Number);
+        data = data.filter(p => p.price >= min && p.price <= max);
+      }
+    }
+
+    // --- Sorting & Category Headers ---
     if (sortValue === "price-asc") return data.sort((a, b) => a.price - b.price);
     if (sortValue === "price-desc") return data.sort((a, b) => b.price - a.price);
     if (sortValue === "for-sale") return data.filter((p) => p.listingType === "sale");
     if (sortValue === "for-rent") return data.filter((p) => p.listingType === 'rent');
+    
     return data;
   };
 
-  const visibleProperties = getSortedProperties().slice(0, visibleCount);
-  const hasMore = visibleCount < PROPERTIES_DATA.length;
+  const filteredAndSorted = getSortedProperties();
+  const visibleProperties = filteredAndSorted.slice(0, visibleCount);
+  const hasMore = visibleCount < filteredAndSorted.length;
 
   const handleShowMore = () => {
     setLoading(true);
@@ -35,7 +115,8 @@ const ExplorePage = () => {
   };
 
   const handleSearch = (filters) => {
-    console.log("Search filters:", filters);
+    setSearchFilters(filters);
+    setVisibleCount(ITEMS_PER_PAGE); // reset pagination when searching
   };
 
   return (
@@ -60,7 +141,7 @@ const ExplorePage = () => {
 
         {/* Results Header */}
         <ResultsHeader
-          count={PROPERTY_COUNT}
+          count={filteredAndSorted.length}
           sortValue={sortValue}
           onSortChange={setSortValue}
         />

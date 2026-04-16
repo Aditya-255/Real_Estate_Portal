@@ -1,9 +1,45 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import { ChevronLeft, ChevronRight, Heart, Images } from "lucide-react";
 
-const ImageCarousel = ({ images = [], title = "" }) => {
+const ImageCarousel = ({ images = [], title = "", propertyId, isFavoriteInitial }) => {
   const [current, setCurrent] = useState(0);
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(isFavoriteInitial || false);
+
+  useEffect(() => {
+    if (isFavoriteInitial !== undefined) {
+      setLiked(isFavoriteInitial);
+    }
+  }, [isFavoriteInitial]);
+
+  const toggleFavorite = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Please login to add favorites");
+      return;
+    }
+    
+    if (!propertyId) return;
+
+    const wasLiked = liked;
+    setLiked(!wasLiked);
+    
+    try {
+      if (!wasLiked) {
+         await axios.post("http://localhost:5000/api/favorites/add", { property_id: propertyId }, {
+           headers: { Authorization: `Bearer ${token}` }
+         });
+      } else {
+         await axios.delete(`http://localhost:5000/api/favorites/remove/${propertyId}`, {
+           headers: { Authorization: `Bearer ${token}` }
+         });
+      }
+    } catch (err) {
+      console.error("Error toggling favorite:", err);
+      setLiked(wasLiked);
+      alert(err.response?.data?.message || "Failed to update favorite");
+    }
+  };
 
   const prev = () => setCurrent((c) => (c - 1 + images.length) % images.length);
   const next = () => setCurrent((c) => (c + 1) % images.length);
@@ -22,12 +58,12 @@ const ImageCarousel = ({ images = [], title = "" }) => {
 
       {/* Wishlist button */}
       <button
-        onClick={() => setLiked(!liked)}
+        onClick={toggleFavorite}
         className="absolute top-4 right-4 w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-md hover:scale-110 transition-transform duration-200 z-10"
       >
         <Heart
           size={16}
-          className={liked ? "text-green-500 fill-green-500" : "text-gray-400"}
+          className={liked ? "text-red-500 fill-red-500" : "text-gray-400"}
         />
       </button>
 

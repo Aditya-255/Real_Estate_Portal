@@ -138,17 +138,15 @@ const PropertiesPage = () => {
   };
 
   const pageTitles = {
-    dashboard: "Dashboard",
-    users: "Users",
-    properties: "Properties",
+    "/property-page": "Properties",
   };
 
-  const [activePage, setActivePage] = useState("properties");
+  const [activePage] = useState("/property-page");
 
   return (
     <div className="flex bg-gray-50 min-h-screen" style={{ fontFamily: "'Poppins', sans-serif" }}>
       {/* Sidebar */}
-      <Sidebar activePage={activePage} onNavigate={setActivePage} />
+      <Sidebar activePage={activePage} />
       
       <div className="flex-1 ml-60 flex flex-col min-h-screen">
 

@@ -147,6 +147,51 @@ router.get("/my", authMiddleware, async (req, res) => {
   }
 });
 
+// GET ALL PROPERTIES
+router.get("/", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT * FROM properties ORDER BY created_at DESC`
+    );
+    res.json({ properties: result.rows });
+  } catch (error) {
+    console.error("GET_ALL_PROPERTIES ERROR:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET SINGLE PROPERTY DETAILS (WITH OWNER DATA)
+router.get("/:id", async (req, res) => {
+  try {
+    const propertyId = Number(req.params.id);
+
+    if (!propertyId) {
+      return res.status(400).json({ message: "Invalid property id" });
+    }
+
+    const result = await pool.query(
+      `SELECT p.*,
+              u.full_name as owner_name, 
+              u.email as owner_email, 
+              u.phone as owner_phone, 
+              u.avatar as owner_avatar
+       FROM properties p
+       JOIN users u ON p.user_id = u.user_id
+       WHERE p.property_id = $1`,
+      [propertyId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
+    res.json({ property: result.rows[0] });
+  } catch (error) {
+    console.error("GET_PROPERTY_DETAILS ERROR:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // UPDATE PROPERTY
 router.put("/:id", authMiddleware, upload.array("images", 10), async (req, res) => {
   try {

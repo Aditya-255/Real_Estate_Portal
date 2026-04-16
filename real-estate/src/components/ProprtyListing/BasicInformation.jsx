@@ -2,6 +2,7 @@ import { Home } from "lucide-react";
 import InputField from "../auth/InputField";
 import SectionCard from "./SectionCard";
 import SelectField from "./SelectField";
+import { PROPERTY_TYPES } from "../../data/propertyConstants";
 
 export default function BasicInformation({ formData, errors, onChange }) {
   return (
@@ -27,7 +28,7 @@ export default function BasicInformation({ formData, errors, onChange }) {
           />
           <SelectField
             label="Property Type"
-            options={["Select Type", "Apartment", "Villa", "Plot", "Commercial"]}
+            options={["Select Type", ...PROPERTY_TYPES]}
             name="propertyType"
             value={formData.propertyType}
             onChange={onChange}

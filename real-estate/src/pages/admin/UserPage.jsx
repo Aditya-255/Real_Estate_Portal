@@ -12,9 +12,7 @@ import { USERS_DATA } from "../../data/userData";
 
 const ITEMS_PER_PAGE = 100;
 const pageTitles = {
-    dashboard: "Dashboard",
-    users: "Users",
-    properties: "Properties",
+    "/user-page": "Users",
 };  
 
 const UsersPage = () => {
@@ -65,13 +63,13 @@ const UsersPage = () => {
 
     const adminCount = users.filter((u) => u.role === "admin").length;
 
-    const [activePage, setActivePage] = useState("users");
+    const [activePage] = useState("/user-page");
 
 
     return (
         <div className="flex bg-gray-50 min-h-screen" style={{ fontFamily: "'Poppins', sans-serif" }}>
             {/* Sidebar */}
-            <Sidebar activePage={activePage} onNavigate={setActivePage}/>
+            <Sidebar activePage={activePage}/>
 
             <div className="flex flex-1 ml-60 flex-col min-h-screen" >
 

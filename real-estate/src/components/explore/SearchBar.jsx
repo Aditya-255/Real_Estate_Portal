@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PROPERTY_TYPES } from "../../data/propertyConstants";
 import { MapPin, Search } from "lucide-react";
 
 const SearchBar = ({ onSearch }) => {
@@ -41,10 +42,9 @@ const SearchBar = ({ onSearch }) => {
           className="w-full outline-none text-sm text-gray-600 font-[Poppins] bg-transparent cursor-pointer"
         >
           <option value="">Property Type</option>
-          <option value="apartment">Apartment</option>
-          <option value="house">House</option>
-          <option value="villa">Villa</option>
-          <option value="condo">Condo</option>
+          {PROPERTY_TYPES.map((pt) => (
+            <option key={pt} value={pt}>{pt}</option>
+          ))}
         </select>
       </div>
 

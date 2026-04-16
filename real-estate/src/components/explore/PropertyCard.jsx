@@ -1,12 +1,58 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import PropertyBadge from "./PropertyBadge";
 import { Heart, MapPin, Eye } from "lucide-react";
 
-const PropertyCard = ({ property }) => {
-  const [liked, setLiked] = useState(false);
+const PropertyCard = ({ property, isFavoriteInitial }) => {
+  const [liked, setLiked] = useState(isFavoriteInitial || false);
   const navigate = useNavigate();
   const { id, title, price, location, image, listingType } = property;
+
+  useEffect(() => {
+    if (isFavoriteInitial !== undefined) {
+      setLiked(isFavoriteInitial);
+    } else {
+      const token = localStorage.getItem("token");
+      if (token && id) {
+        axios.get("http://localhost:5000/api/favorites/my", {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        .then(res => {
+          const isFav = res.data.favorites.some(f => Number(f.property_id) === Number(id));
+          setLiked(isFav);
+        })
+        .catch(err => console.error("PropertyCard fallback favorite fetch error:", err));
+      }
+    }
+  }, [id, isFavoriteInitial]);
+
+  const toggleFavorite = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Please login to add favorites");
+      return;
+    }
+    
+    const wasLiked = liked;
+    setLiked(!wasLiked);
+    
+    try {
+      if (!wasLiked) {
+         await axios.post("http://localhost:5000/api/favorites/add", { property_id: id }, {
+           headers: { Authorization: `Bearer ${token}` }
+         });
+      } else {
+         await axios.delete(`http://localhost:5000/api/favorites/remove/${id}`, {
+           headers: { Authorization: `Bearer ${token}` }
+         });
+      }
+    } catch (err) {
+      console.error("Error toggling favorite:", err);
+      setLiked(wasLiked);
+      alert(err.response?.data?.message || "Failed to update favorite");
+    }
+  };
 
   return (
     <div className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-150 flex flex-col">
@@ -16,11 +62,11 @@ const PropertyCard = ({ property }) => {
           <PropertyBadge type={listingType} />
         </div>
         <button
-          onClick={() => setLiked(!liked)}
+          onClick={toggleFavorite}
           className="absolute top-3 right-3 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform duration-200"
         >
           <Heart
-            className={liked ? "text-green-500 fill-green-500" : "text-gray-400"}
+            className={liked ? "text-red-500 fill-red-500" : "text-gray-400"}
             size={16}
           />
         </button>
