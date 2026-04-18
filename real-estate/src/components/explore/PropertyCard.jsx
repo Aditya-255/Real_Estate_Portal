@@ -4,7 +4,7 @@ import axios from "axios";
 import PropertyBadge from "./PropertyBadge";
 import { Heart, MapPin, Eye } from "lucide-react";
 
-const PropertyCard = ({ property, isFavoriteInitial }) => {
+const PropertyCard = ({ property, isFavoriteInitial, hideFavorite }) => {
   const [liked, setLiked] = useState(isFavoriteInitial || false);
   const navigate = useNavigate();
   const { id, title, price, location, image, listingType } = property;
@@ -61,6 +61,7 @@ const PropertyCard = ({ property, isFavoriteInitial }) => {
         <div className="absolute top-3 left-3">
           <PropertyBadge type={listingType} />
         </div>
+        {!hideFavorite && (
         <button
           onClick={toggleFavorite}
           className="absolute top-3 right-3 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform duration-200"
@@ -70,6 +71,7 @@ const PropertyCard = ({ property, isFavoriteInitial }) => {
             size={16}
           />
         </button>
+        )}
       </div>
 
       <div className="p-4 flex flex-col flex-1">
