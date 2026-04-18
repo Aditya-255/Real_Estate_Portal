@@ -131,7 +131,7 @@ const Approutes = () => {
 
       <Route path='/login' element={<GuestRoute><LoginPage/></GuestRoute>}/>
       <Route path='/signup' element={<GuestRoute><SignUpPage/></GuestRoute>}/>
-      <Route path='/forgot-password' element={<GuestRoute><ForgotPasswordPage/></GuestRoute>}/>
+      <Route path='/forgot-password' element={<ForgotPasswordPage/>}/>
 
       {/* Propert Listing */}
       <Route path='/property-listing' element={<UserRoute><PropertyListingPage/></UserRoute>}></Route>

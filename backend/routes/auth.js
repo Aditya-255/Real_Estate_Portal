@@ -3,6 +3,7 @@ const router = express.Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const pool = require("../db/db");
+const nodemailer = require("nodemailer");
 
 const ensureUserProfileColumns = pool.query(`
   ALTER TABLE users
@@ -16,6 +17,8 @@ const ensureUserProfileColumns = pool.query(`
     ADD COLUMN IF NOT EXISTS country TEXT,
     ADD COLUMN IF NOT EXISTS dob DATE,
     ADD COLUMN IF NOT EXISTS gender TEXT,
+    ADD COLUMN IF NOT EXISTS reset_otp TEXT,
+    ADD COLUMN IF NOT EXISTS reset_otp_expires_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 `);
 
@@ -286,6 +289,163 @@ router.put("/me", require("../middleware/authMiddleware"), async (req, res) => {
         role: normalizeRole(result.rows[0]?.role),
       },
     });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Server error" });
+  }
+});
+
+// ====== FORGOT PASSWORD FLOW ======
+
+// Configure Nodemailer
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.EMAIL_USER || "test@gmail.com",
+    pass: process.env.EMAIL_PASS || "dummy_pass",
+  },
+});
+
+router.post("/forgot-password", async (req, res) => {
+  try {
+    const { email } = req.body;
+    const normalizedEmail = (email || "").toLowerCase().trim();
+
+    if (!normalizedEmail) {
+      return res.status(400).json({ message: "Email is required" });
+    }
+
+    const userRes = await pool.query("SELECT user_id FROM users WHERE email = $1", [normalizedEmail]);
+    if (userRes.rows.length === 0) {
+      return res.status(404).json({ message: "No account found with that email." });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6 digits
+
+    // Update user with OTP and expiration (10 mins)
+    await pool.query(
+      "UPDATE users SET reset_otp = $1, reset_otp_expires_at = NOW() + INTERVAL '10 minutes' WHERE email = $2",
+      [otp, normalizedEmail]
+    );
+
+    // Provide OTP in console
+    console.log("====================================");
+    console.log(`[DEV OTP NOTIFICATION] OTP for ${normalizedEmail} is: ${otp}`);
+    console.log("====================================");
+
+    if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+      await transporter.sendMail({
+        from: process.env.EMAIL_USER,
+        to: normalizedEmail,
+        subject: "Your Password Reset OTP - Real Estate Portal",
+        html: `
+        <div style="font-family: 'Poppins', Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #F5F7FA; padding: 40px 20px; border-radius: 12px;">
+          <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #10AC84; margin: 0; font-size: 28px; font-weight: 800; font-family: 'Merriweather', serif;">Real Estate Portal</h1>
+          </div>
+          <div style="background-color: #ffffff; padding: 40px 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center;">
+            <h2 style="color: #1f2937; margin-top: 0; font-size: 22px; font-weight: 700;">Password Reset Verification</h2>
+            <p style="color: #6b7280; font-size: 15px; line-height: 1.6; margin-bottom: 30px;">
+              Hello,<br/><br/>
+              We received a request to securely reset the password for your account. Please use the verification code below to authorize this change.
+            </p>
+            <div style="background-color: rgba(16, 172, 132, 0.05); border: 2px dashed #10AC84; padding: 20px; border-radius: 8px; margin: 0 auto; width: fit-content;">
+              <h3 style="color: #10AC84; margin: 0; font-size: 36px; letter-spacing: 8px; font-weight: 800;">${otp}</h3>
+            </div>
+            <p style="color: #9ca3af; font-size: 13px; margin-top: 30px;">
+              This secure code is valid for <strong>10 minutes</strong>. If you did not request this password reset, please safely ignore this email or contact support if you have concerns.
+            </p>
+          </div>
+          <div style="text-align: center; color: #9ca3af; font-size: 12px; margin-top: 25px;">
+            &copy; ${new Date().getFullYear()} Real Estate Portal. All rights reserved.
+          </div>
+        </div>
+        `,
+      });
+    }
+
+    return res.json({ message: "OTP sent successfully." });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Server error" });
+  }
+});
+
+router.post("/verify-otp", async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    const normalizedEmail = (email || "").toLowerCase().trim();
+
+    if (!normalizedEmail || !otp) {
+      return res.status(400).json({ message: "Email and OTP are required." });
+    }
+
+    const userRes = await pool.query(
+      "SELECT user_id, reset_otp, reset_otp_expires_at FROM users WHERE email = $1",
+      [normalizedEmail]
+    );
+
+    if (userRes.rows.length === 0) {
+      return res.status(400).json({ message: "Invalid request." });
+    }
+
+    const user = userRes.rows[0];
+
+    if (!user.reset_otp || user.reset_otp !== otp) {
+      return res.status(400).json({ message: "Invalid OTP." });
+    }
+
+    if (new Date(user.reset_otp_expires_at) < new Date()) {
+      return res.status(400).json({ message: "OTP has expired." });
+    }
+
+    return res.json({ message: "OTP verified successfully." });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Server error" });
+  }
+});
+
+router.post("/reset-password", async (req, res) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+    const normalizedEmail = (email || "").toLowerCase().trim();
+
+    if (!normalizedEmail || !otp || !newPassword) {
+      return res.status(400).json({ message: "All fields are required." });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ message: "New password must be at least 6 characters." });
+    }
+
+    const userRes = await pool.query(
+      "SELECT user_id, reset_otp, reset_otp_expires_at FROM users WHERE email = $1",
+      [normalizedEmail]
+    );
+
+    if (userRes.rows.length === 0) {
+      return res.status(400).json({ message: "Invalid request." });
+    }
+
+    const user = userRes.rows[0];
+
+    if (!user.reset_otp || user.reset_otp !== otp) {
+      return res.status(400).json({ message: "Invalid OTP." });
+    }
+
+    if (new Date(user.reset_otp_expires_at) < new Date()) {
+      return res.status(400).json({ message: "OTP has expired. Please request a new one." });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    await pool.query(
+      "UPDATE users SET password_hash = $1, reset_otp = NULL, reset_otp_expires_at = NULL WHERE email = $2",
+      [passwordHash, normalizedEmail]
+    );
+
+    return res.json({ message: "Password updated successfully." });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: "Server error" });
