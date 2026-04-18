@@ -11,6 +11,7 @@ const ITEMS_PER_PAGE = 9;
 
 const ExplorePage = () => {
   const [propertiesData, setPropertiesData] = useState([]);
+  const [favoritesMap, setFavoritesMap] = useState(new Set());
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
   const [sortValue, setSortValue] = useState("default");
   const [loading, setLoading] = useState(true);
@@ -56,6 +57,24 @@ const ExplorePage = () => {
           });
           setPropertiesData(formatted);
         }
+        
+        // Fetch favorites
+        const token = localStorage.getItem("token");
+        let myFavIds = new Set();
+        if (token) {
+          try {
+            const favRes = await axios.get("http://localhost:5000/api/favorites/my", {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            if (favRes.data && favRes.data.favorites) {
+              favRes.data.favorites.forEach(f => myFavIds.add(Number(f.property_id)));
+            }
+          } catch (e) {
+            console.error("Explore fetch favorites error:", e);
+          }
+        }
+        setFavoritesMap(myFavIds);
+
       } catch (err) {
         console.error("Explore fetch error:", err);
       } finally {
@@ -147,7 +166,7 @@ const ExplorePage = () => {
         />
 
         {/* Property Grid */}
-        <PropertyGrid properties={visibleProperties} />
+        <PropertyGrid properties={visibleProperties} favoritesMap={favoritesMap} />
 
         {/* Show More */}
         {hasMore && (
