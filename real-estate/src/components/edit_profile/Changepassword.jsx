@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { FaLock, FaKey, FaEye, FaEyeSlash } from "react-icons/fa";
 
 const ChangePassword = ({ formData, onChange, errors = {} }) => {
+  const navigate = useNavigate();
   const [show, setShow] = useState({
     current: false,
     newPass: false,
@@ -61,7 +63,13 @@ const ChangePassword = ({ formData, onChange, errors = {} }) => {
       ))}
 
       <div className="text-right">
-        <button className="text-sm text-[#2ec4a9] font-medium hover:underline">
+        <button 
+          onClick={(e) => {
+            e.preventDefault();
+            navigate("/forgot-password");
+          }}
+          className="text-sm text-[#2ec4a9] font-medium hover:underline"
+        >
           Forgot Password?
         </button>
       </div>
