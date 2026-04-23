@@ -26,9 +26,9 @@ const EditProfile = () => {
     country: "India",
   });
   const [passwordData, setPasswordData] = useState({
-    current: "",
-    newPass: "",
-    confirm: "",
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
   });
   const [avatar, setAvatar] = useState("");
   const [errors, setErrors] = useState({
@@ -158,21 +158,23 @@ const EditProfile = () => {
     if (!addressData.country.trim()) nextErrors.address.country = "Country is required.";
 
     const hasPasswordInput =
-      passwordData.current.trim() || passwordData.newPass.trim() || passwordData.confirm.trim();
+      passwordData.currentPassword.trim() ||
+      passwordData.newPassword.trim() ||
+      passwordData.confirmPassword.trim();
 
     if (hasPasswordInput) {
-      if (!passwordData.current.trim()) {
-        nextErrors.password.current = "Current password is required.";
+      if (!passwordData.currentPassword.trim()) {
+        nextErrors.password.currentPassword = "Current password is required.";
       }
-      if (!passwordData.newPass.trim()) {
-        nextErrors.password.newPass = "New password is required.";
-      } else if (passwordData.newPass.length < 6) {
-        nextErrors.password.newPass = "New password must be at least 6 characters.";
+      if (!passwordData.newPassword.trim()) {
+        nextErrors.password.newPassword = "New password is required.";
+      } else if (passwordData.newPassword.length < 6) {
+        nextErrors.password.newPassword = "New password must be at least 6 characters.";
       }
-      if (!passwordData.confirm.trim()) {
-        nextErrors.password.confirm = "Please confirm your new password.";
-      } else if (passwordData.confirm !== passwordData.newPass) {
-        nextErrors.password.confirm = "Passwords do not match.";
+      if (!passwordData.confirmPassword.trim()) {
+        nextErrors.password.confirmPassword = "Please confirm your new password.";
+      } else if (passwordData.confirmPassword !== passwordData.newPassword) {
+        nextErrors.password.confirmPassword = "Passwords do not match.";
       }
     }
 
@@ -219,9 +221,9 @@ const EditProfile = () => {
           country: addressData.country.trim(),
           dob: personalData.dob.trim(),
           gender: personalData.gender.trim(),
-          currentPassword: passwordData.current.trim(),
-          newPassword: passwordData.newPass.trim(),
-          confirmPassword: passwordData.confirm.trim(),
+          currentPassword: passwordData.currentPassword.trim(),
+          newPassword: passwordData.newPassword.trim(),
+          confirmPassword: passwordData.confirmPassword.trim(),
         }),
       });
 

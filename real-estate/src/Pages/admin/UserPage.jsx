@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Users, UserPlus, CircleDot } from "lucide-react";
+import { Users, UserPlus } from "lucide-react";
 import UserFilters from "../../components/admin/users/UserFilters";
 import UserTable from "../../components/admin/users/UserTable";
 import UserPagination from "../../components/admin/users/UserPagination";
@@ -10,9 +10,28 @@ import Sidebar from "../../components/admin/Sidebar";
 import TopBar from "../../components/admin/TopBar";
 
 const ITEMS_PER_PAGE = 100;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 const pageTitles = {
     "/user-page": "Users",
 };  
+
+const parseApiPayload = async (response) => {
+    const contentType = response.headers.get("content-type") || "";
+
+    if (contentType.includes("application/json")) {
+        return response.json();
+    }
+
+    const rawText = await response.text();
+    const trimmed = rawText.trim();
+    const isHtml = trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html");
+
+    return {
+        message: isHtml
+            ? "Server returned HTML instead of JSON. Check if backend is running on port 5000."
+            : trimmed,
+    };
+};
 
 const formatRegisteredDate = (rawDate) => {
     if (!rawDate) return "-";
@@ -58,13 +77,13 @@ const UsersPage = () => {
 
             try {
                 setFetchError("");
-                const response = await fetch("http://localhost:5000/api/auth/users", {
+                const response = await fetch(`${API_BASE_URL}/api/auth/users`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
                 });
 
-                const data = await response.json();
+                const data = await parseApiPayload(response);
 
                 if (!response.ok) {
                     setFetchError(data?.message || "Failed to fetch users.");
@@ -78,7 +97,8 @@ const UsersPage = () => {
 
                 setUsers(mappedUsers);
             } catch (error) {
-                setFetchError("Network error while loading users.");
+                setFetchError(`Network error while loading users. ${error.message}`);
+                console.error("Error fetching users:", error);
                 setUsers([]);
             } finally {
                 setLoadingUsers(false);
@@ -118,7 +138,7 @@ const UsersPage = () => {
             throw new Error("Please login as admin.");
         }
 
-        const response = await fetch(`http://localhost:5000/api/auth/users/${updated.id}`, {
+        const response = await fetch(`${API_BASE_URL}/api/auth/users/${updated.id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -133,7 +153,7 @@ const UsersPage = () => {
             }),
         });
 
-        const data = await response.json();
+        const data = await parseApiPayload(response);
 
         if (!response.ok) {
             throw new Error(data?.message || "Failed to update user.");
@@ -160,14 +180,14 @@ const UsersPage = () => {
         }
 
         try {
-            const response = await fetch(`http://localhost:5000/api/auth/users/${id}`, {
+            const response = await fetch(`${API_BASE_URL}/api/auth/users/${id}`, {
                 method: "DELETE",
                 headers: {
                     Authorization: `Bearer ${token}`,
                 },
             });
 
-            const data = await response.json();
+            const data = await parseApiPayload(response);
 
             if (!response.ok) {
                 alert(data?.message || "Failed to delete user.");
@@ -176,7 +196,7 @@ const UsersPage = () => {
 
             setUsers((prev) => prev.filter((u) => u.id !== id));
         } catch (error) {
-            alert("Network error while deleting user.");
+            alert(`Network error while deleting user. ${error.message}`);
         }
     };
 

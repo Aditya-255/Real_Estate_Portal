@@ -3,9 +3,9 @@ import { FaLock, FaKey, FaEye, FaEyeSlash } from "react-icons/fa";
 
 const ChangePassword = ({ formData, onChange, errors = {} }) => {
   const [show, setShow] = useState({
-    current: false,
-    newPass: false,
-    confirm: false,
+    currentPassword: false,
+    newPassword: false,
+    confirmPassword: false,
   });
 
   const toggleShow = (field) => {
@@ -18,9 +18,9 @@ const ChangePassword = ({ formData, onChange, errors = {} }) => {
     `${inputClass} ${errors[fieldName] ? "border-red-500 focus:ring-red-500" : ""}`;
 
   const fields = [
-    { label: "Current Password", name: "current", placeholder: "Enter current password", Icon: FaKey },
-    { label: "New Password", name: "newPass", placeholder: "Enter new password", Icon: FaLock },
-    { label: "Confirm New Password", name: "confirm", placeholder: "Confirm new password", Icon: FaLock },
+    { label: "Current Password", name: "currentPassword", placeholder: "Enter current password", Icon: FaKey },
+    { label: "New Password", name: "newPassword", placeholder: "Enter new password", Icon: FaLock },
+    { label: "Confirm New Password", name: "confirmPassword", placeholder: "Confirm new password", Icon: FaLock },
   ];
 
   return (
@@ -43,7 +43,7 @@ const ChangePassword = ({ formData, onChange, errors = {} }) => {
             <input
               type={show[name] ? "text" : "password"}
               name={name}
-              value={formData[name]}
+              value={formData?.[name] ?? ""}
               onChange={onChange}
               placeholder={placeholder}
               className={getFieldClass(name)}

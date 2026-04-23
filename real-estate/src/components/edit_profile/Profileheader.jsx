@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { FaUser } from "react-icons/fa";
 
 const MAX_AVATAR_SIZE_MB = 8;
+const AVATAR_MAX_DIMENSION = 512; // px
+const AVATAR_JPEG_QUALITY = 0.82; // 0..1
 
 const ProfileHeader = ({ avatar, onAvatarChange }) => {
   const [preview, setPreview] = useState(avatar || "");
@@ -10,7 +12,41 @@ const ProfileHeader = ({ avatar, onAvatarChange }) => {
     setPreview(avatar || "");
   }, [avatar]);
 
-  const handleImageChange = (e) => {
+  const compressToDataUrl = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Failed to read image"));
+      reader.onload = () => {
+        const dataUrl = typeof reader.result === "string" ? reader.result : "";
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image"));
+        img.onload = () => {
+          const scale = Math.min(
+            1,
+            AVATAR_MAX_DIMENSION / Math.max(img.width || 1, img.height || 1),
+          );
+          const targetW = Math.max(1, Math.round(img.width * scale));
+          const targetH = Math.max(1, Math.round(img.height * scale));
+
+          const canvas = document.createElement("canvas");
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            reject(new Error("Canvas not supported"));
+            return;
+          }
+
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          const jpegDataUrl = canvas.toDataURL("image/jpeg", AVATAR_JPEG_QUALITY);
+          resolve(jpegDataUrl);
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
 
     if (!file) return;
@@ -25,13 +61,14 @@ const ProfileHeader = ({ avatar, onAvatarChange }) => {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = typeof reader.result === "string" ? reader.result : "";
-      setPreview(dataUrl);
-      onAvatarChange?.(dataUrl);
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressedDataUrl = await compressToDataUrl(file);
+      setPreview(compressedDataUrl);
+      onAvatarChange?.(compressedDataUrl);
+    } catch (error) {
+      console.error(error);
+      alert("Failed to process image. Please try a different photo.");
+    }
   };
 
   return (
