@@ -64,6 +64,58 @@ const resolveImages = (req) => {
   return [...existingImages, ...uploadedImages];
 };
 
+// GET ALL PUBLIC PROPERTIES
+router.get("/", async (req, res) => {
+  try {
+    const { location, propertyType, bedrooms, minPrice, maxPrice, purpose } = req.query;
+
+    let query = `SELECT * FROM properties WHERE COALESCE(is_hidden, FALSE) = FALSE`;
+    const params = [];
+
+    if (location) {
+      params.push(`%${location}%`);
+      query += ` AND (city ILIKE $${params.length} OR locality ILIKE $${params.length} OR title ILIKE $${params.length})`;
+    }
+
+    if (propertyType) {
+      params.push(propertyType);
+      query += ` AND property_type = $${params.length}`;
+    }
+
+    if (bedrooms) {
+      if (bedrooms === "5") {
+        query += ` AND bedrooms >= 5`;
+      } else {
+        params.push(bedrooms);
+        query += ` AND bedrooms = $${params.length}`;
+      }
+    }
+
+    if (minPrice) {
+      params.push(minPrice);
+      query += ` AND price >= $${params.length}`;
+    }
+
+    if (maxPrice) {
+      params.push(maxPrice);
+      query += ` AND price <= $${params.length}`;
+    }
+
+    if (purpose) {
+      params.push(purpose);
+      query += ` AND LOWER(purpose) = LOWER($${params.length})`;
+    }
+
+    query += ` ORDER BY created_at DESC`;
+
+    const result = await pool.query(query, params);
+    res.json({ properties: result.rows });
+  } catch (error) {
+    console.error("GET_PROPERTIES ERROR:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // ADD PROPERTY
 router.post("/add", authMiddleware, upload.array("images", 10), async (req, res) => {
   try {
