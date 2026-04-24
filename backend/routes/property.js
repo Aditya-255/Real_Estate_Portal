@@ -108,6 +108,12 @@ router.get("/", async (req, res) => {
 
     query += ` ORDER BY created_at DESC`;
 
+    const limit = Number(req.query.limit);
+    if (limit && Number.isFinite(limit) && limit > 0) {
+      params.push(limit);
+      query += ` LIMIT $${params.length}`;
+    }
+
     const result = await pool.query(query, params);
     res.json({ properties: result.rows });
   } catch (error) {

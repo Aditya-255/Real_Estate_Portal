@@ -10,10 +10,27 @@ const ITEMS_PER_PAGE = 9;
 
 const ExplorePage = () => {
   const [properties, setProperties] = useState([]);
+  const [favoriteIds, setFavoriteIds] = useState([]);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
   const [sortValue, setSortValue] = useState("default");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const fetchFavoriteIds = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    try {
+      const response = await fetch("http://localhost:5000/api/favorites/ids", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setFavoriteIds(data.favoriteIds || []);
+      }
+    } catch (err) {
+      console.error("Error fetching favorite IDs:", err);
+    }
+  };
 
   const fetchProperties = async (filters = {}) => {
     setLoading(true);
@@ -66,7 +83,36 @@ const ExplorePage = () => {
 
   useEffect(() => {
     fetchProperties();
+    fetchFavoriteIds();
   }, []);
+
+  const handleToggleFavorite = async (propertyId, isLiked) => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Please login to save favorites.");
+      return;
+    }
+    try {
+      const response = await fetch("http://localhost:5000/api/favorites/toggle", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ propertyId })
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setFavoriteIds((prev) => 
+          data.isFavorited 
+            ? [...prev, propertyId] 
+            : prev.filter(id => id !== propertyId)
+        );
+      }
+    } catch (err) {
+      console.error("Error toggling favorite:", err);
+    }
+  };
 
   const getSortedProperties = () => {
     const data = [...properties];
@@ -131,7 +177,11 @@ const ExplorePage = () => {
             </button>
           </div>
         ) : (
-          <PropertyGrid properties={visibleProperties} />
+          <PropertyGrid 
+            properties={visibleProperties} 
+            favoriteIds={favoriteIds}
+            onToggleFavorite={handleToggleFavorite}
+          />
         )}
 
         {/* Show More */}

@@ -176,13 +176,9 @@ export default function PropertyListingPage() {
       {/* <Navbar /> */}
 
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-8">
-        <form onSubmit={handleSubmit} noValidate>
 
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-6">
-          <button className="w-8 h-8 rounded-full border border-gray-200 bg-white flex items-center justify-center text-[#10AC84] hover:bg-gray-50 transition-colors">
-            ←
-          </button>
           <div>
             <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Merriweather, serif" }}>
               {isEditMode ? "Edit Property" : "List Your Property"}
@@ -194,7 +190,8 @@ export default function PropertyListingPage() {
             </p>
           </div>
         </div>
-
+      
+      <form onSubmit={handleSubmit} noValidate>
         {/* Form Sections */}
         <div className="flex flex-col gap-5">
           <BasicInformation formData={formData} errors={errors} onChange={handleChange} />
