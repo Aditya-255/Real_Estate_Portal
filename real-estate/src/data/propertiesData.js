@@ -6,7 +6,12 @@ export const PROPERTIES_DATA = [
     price: 3200000,
     location: "Navrangpura, Ahmedabad",
     listingType: "sale",
-    // status: "Active",
+    owner: {
+      name: "Rahul Sharma",
+      email: "test.real.estate@gmail.com",
+      phone: "+91 98765 43210",
+      avatar: "https://i.pravatar.cc/80?img=12",
+    },
     image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80",
   },
   {
@@ -15,7 +20,12 @@ export const PROPERTIES_DATA = [
     price: 4950000,
     location: "Vastrapur, Ahmedabad",
     listingType: "rent",
-    // status: "Active",
+    owner: {
+      name: "Priya Patel",
+      email: "test.real.estate@gmail.com",
+      phone: "+91 98765 43211",
+      avatar: "https://i.pravatar.cc/80?img=32",
+    },
     image: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80",
   },
   {
@@ -24,7 +34,12 @@ export const PROPERTIES_DATA = [
     price: 3900000,
     location: "Satellite, Ahmedabad",
     listingType: "sale",
-    // status: "Sold",
+    owner: {
+      name: "Amit Mehta",
+      email: "test.real.estate@gmail.com",
+      phone: "+91 98765 43212",
+      avatar: "https://i.pravatar.cc/80?img=15",
+    },
     image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80",
   },
   {
@@ -33,7 +48,12 @@ export const PROPERTIES_DATA = [
     price: 3150000,
     location: "Bodaldev, Ahmedabad",
     listingType: "rent",
-    // status: "Sold",
+    owner: {
+      name: "Neha Joshi",
+      email: "test.real.estate@gmail.com",
+      phone: "+91 98765 43213",
+      avatar: "https://i.pravatar.cc/80?img=47",
+    },
     image: "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=600&q=80",
   },
   {
@@ -42,7 +62,12 @@ export const PROPERTIES_DATA = [
     price: 4500000,
     location: "Prahladnagar, Ahmedabad",
     listingType: "sale",
-    // status: "Active",
+    owner: {
+      name: "Karan Desai",
+      email: "test.real.estate@gmail.com",
+      phone: "+91 98765 43214",
+      avatar: "https://i.pravatar.cc/80?img=22",
+    },
     image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&q=80",
   },
   {
@@ -51,7 +76,12 @@ export const PROPERTIES_DATA = [
     price: 4750000,
     location: "Thaltej, Ahmedabad",
     listingType: "rent",
-    // status: "Active",
+    owner: {
+      name: "Riya Shah",
+      email: "test.real.estate@gmail.com",
+      phone: "+91 98765 43215",
+      avatar: "https://i.pravatar.cc/80?img=44",
+    },
     image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80",
   },
   {
@@ -60,7 +90,12 @@ export const PROPERTIES_DATA = [
     price: 2800000,
     location: "Maninagar, Ahmedabad",
     listingType: "sale",
-    // status: "Active",
+    owner: {
+      name: "Vikram Singh",
+      email: "test.real.estate@gmail.com",
+      phone: "+91 98765 43216",
+      avatar: "https://i.pravatar.cc/80?img=57",
+    },
     image: "https://images.unsplash.com/photo-1598228723793-52759bba239c?w=600&q=80",
   },
   {
@@ -69,7 +104,12 @@ export const PROPERTIES_DATA = [
     price: 3850000,
     location: "Jodhpur, Ahmedabad",
     listingType: "rent",
-    // status: "Sold",
+    owner: {
+      name: "Pooja Gupta",
+      email: "test.real.estate@gmail.com",
+      phone: "+91 98765 43217",
+      avatar: "https://i.pravatar.cc/80?img=41",
+    },
     image: "https://images.unsplash.com/photo-1559767949-0faa5c7e9992?w=600&q=80",
   },
   {
@@ -78,7 +118,12 @@ export const PROPERTIES_DATA = [
     price: 4500000,
     location: "Shela, Ahmedabad",
     listingType: "sale",
-    // status: "Active",
+    owner: {
+      name: "Arjun Kapoor",
+      email: "your-test-email@gmail.com",
+      phone: "+91 98765 43218",
+      avatar: "https://i.pravatar.cc/80?img=60",
+    },
     image: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80",
   },
   {
@@ -87,10 +132,14 @@ export const PROPERTIES_DATA = [
     price: 4500000,
     location: "Shela, Ahmedabad",
     listingType: "sale",
-    // status: "Active",
+    owner: {
+      name: "Meera Nair",
+      email: "test.real.estate@gmail.com",
+      phone: "+91 98765 43219",
+      avatar: "https://i.pravatar.cc/80?img=49",
+    },
     image: "https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=600&q=80",
   },
 ];
-
 
 export const PROPERTY_COUNT = PROPERTIES_DATA.length;

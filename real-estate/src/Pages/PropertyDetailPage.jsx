@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 
 import { PROPERTIES_DATA } from "../data/propertiesData";
@@ -16,11 +17,64 @@ import Footer from "../components/Footer/Footer";
 const PropertyDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const property = PROPERTIES_DATA.find((p) => p.id === Number(id));
+  useEffect(() => {
+    const fetchProperty = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        console.log("📡 Fetching property from database:", id);
+        
+        const response = await fetch(`http://localhost:5000/api/property/${id}`);
+        
+        if (!response.ok) {
+          throw new Error("Property not found");
+        }
+        
+        const data = await response.json();
+        console.log("✅ Property fetched successfully:", data.property);
+        
+        setProperty(data.property);
+      } catch (err) {
+        console.error("❌ Error fetching property:", err);
+        setError(err.message);
+        
+        // Fallback to mock data if API fails
+        const mockProperty = PROPERTIES_DATA.find((p) => p.id === Number(id));
+        if (mockProperty) {
+          console.log("📦 Using fallback mock data");
+          setProperty(mockProperty);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (id) {
+      fetchProperty();
+    }
+  }, [id]);
 
   // 404 fallback
-  if (!property) {
+  if (loading) {
+    return (
+      <>
+        <Navbar />
+        <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#f4f6f8]">
+          <p className="text-lg font-semibold text-gray-700 font-[Poppins]">
+            Loading property details...
+          </p>
+        </div>
+        <Footer />
+      </>
+    );
+  }
+
+  if (!property || error) {
     return (
       <>
         <Navbar />
@@ -40,7 +94,31 @@ const PropertyDetailPage = () => {
     );
   }
 
-  const slides = property.images ?? [property.image, property.image, property.image];
+  // Create owner object from database fields
+  const owner = {
+    name: property.owner_name || "Property Owner",
+    email: property.owner_email || "",
+    phone: property.owner_phone || "+91 98765 43210",
+    avatar: property.owner_avatar || "https://i.pravatar.cc/80?img=12",
+  };
+
+  // Handle image data
+  let slides = [];
+  if (property.images) {
+    if (Array.isArray(property.images)) {
+      slides = property.images;
+    } else if (typeof property.images === 'string') {
+      try {
+        slides = JSON.parse(property.images);
+      } catch {
+        slides = [property.images];
+      }
+    }
+  }
+  
+  if (slides.length === 0) {
+    slides = [property.image || "https://via.placeholder.com/800x600"];
+  }
 
   return (
     <div className="min-h-screen bg-[#f4f6f8] font-[Poppins] flex flex-col">
@@ -81,7 +159,7 @@ const PropertyDetailPage = () => {
 
             {/* ── RIGHT COLUMN (sticky sidebar) ── */}
             <div className="w-full lg:w-80 xl:w-96 shrink-0 lg:sticky lg:top-24 self-start">
-              <ContactOwner owner={property.owner} />
+              <ContactOwner owner={owner} property={property} />
             </div>
 
           </div>

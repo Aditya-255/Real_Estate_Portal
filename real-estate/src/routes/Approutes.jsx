@@ -127,7 +127,7 @@ const Approutes = () => {
       <Route path='/favourites' element={<UserRoute><Favourite /></UserRoute>} />
 
       {/* Property-Details */}
-      <Route path="/property/:id" element={<PropertyDetailPage />} />
+      <Route path="/property/:id" element={<UserRoute><PropertyDetailPage /></UserRoute>} />
 
       <Route path='/login' element={<GuestRoute><LoginPage/></GuestRoute>}/>
       <Route path='/signup' element={<GuestRoute><SignUpPage/></GuestRoute>}/>

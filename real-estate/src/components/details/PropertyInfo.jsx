@@ -1,7 +1,11 @@
 import { MapPin } from "lucide-react";
 
 const PropertyInfo = ({ property }) => {
-  const { title, price, location, listingType, status = "Active" } = property;
+  const title = property?.title || "Property";
+  const price = property?.price || 0;
+  const location = property?.locality || property?.city || "Location not specified";
+  const purpose = property?.purpose || "sale";
+  const availability = property?.availability || "Active";
 
   return (
     <div className="bg-white rounded-2xl p-5 shadow-sm">
@@ -14,16 +18,16 @@ const PropertyInfo = ({ property }) => {
             color: "#10AC84",
           }}
         >
-          {listingType === "rent" ? "Rent" : "Sale"}
+          {purpose === "rent" ? "Rent" : "Sale"}
         </span>
         <span
-          className="text-xs font-semibold font-[Poppins] px-3 py-1 rounded-full"
+          className="text-xs font-semibold font-[Poppins] px-3 py-1 rounded-full capitalize"
           style={{
             backgroundColor: "rgba(16,172,132,0.12)",
             color: "#10AC84",
           }}
         >
-          {status}
+          {availability}
         </span>
       </div>
 
@@ -41,9 +45,9 @@ const PropertyInfo = ({ property }) => {
       {/* Price */}
       <div className="flex items-baseline gap-1">
         <span className="text-2xl font-bold font-[Poppins]" style={{ color: "#10AC84" }}>
-          ₹ {price.toLocaleString("en-IN")}
+          ₹ {Number(price).toLocaleString("en-IN")}
         </span>
-        {listingType === "rent" && (
+        {purpose === "rent" && (
           <span className="text-sm text-gray-400 font-[Poppins]">/ month</span>
         )}
       </div>

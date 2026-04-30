@@ -122,6 +122,39 @@ router.get("/", async (req, res) => {
   }
 });
 
+// GET SINGLE PROPERTY WITH OWNER DETAILS
+router.get("/:id", async (req, res) => {
+  try {
+    const propertyId = Number(req.params.id);
+
+    if (!propertyId) {
+      return res.status(400).json({ message: "Invalid property id" });
+    }
+
+    const result = await pool.query(
+      `SELECT
+         p.*,
+         u.full_name AS owner_name,
+         u.email AS owner_email,
+         u.phone AS owner_phone,
+         u.avatar AS owner_avatar
+       FROM properties p
+       LEFT JOIN users u ON u.user_id = p.user_id
+       WHERE p.property_id = $1 AND COALESCE(p.is_hidden, FALSE) = FALSE`,
+      [propertyId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
+    res.json({ property: result.rows[0] });
+  } catch (error) {
+    console.error("GET_PROPERTY_ERROR:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // ADD PROPERTY
 router.post("/add", authMiddleware, upload.array("images", 10), async (req, res) => {
   try {

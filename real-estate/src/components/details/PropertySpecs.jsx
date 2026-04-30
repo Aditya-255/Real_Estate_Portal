@@ -3,8 +3,8 @@ import { BedDouble, Bath, Maximize2, CalendarDays } from "lucide-react";
 const specs = [
   { icon: BedDouble, label: "Bedrooms", key: "bedrooms", fallback: "2 BHK" },
   { icon: Bath,      label: "Bathrooms", key: "bathrooms", fallback: "2" },
-  { icon: Maximize2, label: "Area",      key: "area",      fallback: "1100 sq ft" },
-  { icon: CalendarDays, label: "Property Age", key: "age", fallback: "5 Years" },
+  { icon: Maximize2, label: "Area",      key: "area_size",      fallback: "1100 sq ft" },
+  { icon: CalendarDays, label: "Property Age", key: "property_age", fallback: "5 Years" },
 ];
 
 const PropertySpecs = ({ property }) => {
