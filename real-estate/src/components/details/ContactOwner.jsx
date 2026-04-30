@@ -187,21 +187,7 @@ const ContactOwner = ({ owner, property }) => {
           </div>
         </div>
       </div>
-
-      <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-3 py-2 mb-4">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold text-gray-500 font-[Poppins]">Sending to</p>
-          <p className="text-sm font-semibold text-gray-800 font-[Poppins] truncate">
-            {o.name}
-          </p>
-        </div>
-        <div className="text-right min-w-0">
-          <p className="text-xs font-semibold text-gray-500 font-[Poppins]">Email</p>
-          <p className="text-xs text-gray-600 font-[Poppins] truncate max-w-45">
-            {o.email || "Owner email unavailable"}
-          </p>
-        </div>
-      </div>
+      
 
       <div className="mb-3">
         <label className="block text-xs font-semibold text-gray-600 font-[Poppins] mb-1.5">

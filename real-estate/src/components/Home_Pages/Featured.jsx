@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import PropertyCard from "../explore/PropertyCard";
+import { getPropertyImage } from "../../utils/propertyImage";
 
 export default function Featured() {
   const [featuredProperties, setFeaturedProperties] = useState([]);
@@ -20,9 +21,7 @@ export default function Featured() {
           title: p.title,
           price: Number(p.price),
           location: `${p.locality}, ${p.city}`,
-          image: Array.isArray(p.images) && p.images.length > 0 
-            ? p.images[0] 
-            : "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80",
+          image: getPropertyImage(p),
           listingType: (p.purpose || "").toLowerCase().includes("rent") ? "rent" : "sale",
         }));
         

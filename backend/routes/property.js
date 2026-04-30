@@ -57,11 +57,53 @@ const parseJsonArray = (value) => {
 const buildImageUrl = (req, fileName) =>
   `${req.protocol}://${req.get("host")}/uploads/properties/${fileName}`;
 
+const resolvePublicImagePath = (value) => {
+  if (!value) return null;
+
+  const trimmedValue = String(value).trim();
+
+  if (!trimmedValue) return null;
+
+  if (
+    trimmedValue.startsWith("http://") ||
+    trimmedValue.startsWith("https://") ||
+    trimmedValue.startsWith("data:")
+  ) {
+    return trimmedValue;
+  }
+
+  if (trimmedValue.startsWith("/uploads/properties/")) {
+    return trimmedValue;
+  }
+
+  if (trimmedValue.startsWith("/")) {
+    return `/uploads/properties/${trimmedValue.slice(1)}`;
+  }
+
+  return `/uploads/properties/${trimmedValue}`;
+};
+
 const resolveImages = (req) => {
   const uploadedImages = (req.files || []).map((file) => buildImageUrl(req, file.filename));
   const existingImages = parseJsonArray(req.body.existingImages).filter(Boolean);
 
   return [...existingImages, ...uploadedImages];
+};
+
+const normalizePropertyRow = (row) => {
+  if (!row) return row;
+
+  const images = parseJsonArray(row.images)
+    .map(resolvePublicImagePath)
+    .filter(Boolean);
+
+  const image = resolvePublicImagePath(row.image) || images[0] || null;
+
+  return {
+    ...row,
+    images,
+    image,
+  };
 };
 
 // GET ALL PUBLIC PROPERTIES
@@ -115,7 +157,7 @@ router.get("/", async (req, res) => {
     }
 
     const result = await pool.query(query, params);
-    res.json({ properties: result.rows });
+    res.json({ properties: result.rows.map(normalizePropertyRow) });
   } catch (error) {
     console.error("GET_PROPERTIES ERROR:", error);
     res.status(500).json({ error: error.message });
@@ -148,7 +190,7 @@ router.get("/:id", async (req, res) => {
       return res.status(404).json({ message: "Property not found" });
     }
 
-    res.json({ property: result.rows[0] });
+    res.json({ property: normalizePropertyRow(result.rows[0]) });
   } catch (error) {
     console.error("GET_PROPERTY_ERROR:", error);
     res.status(500).json({ error: error.message });
@@ -249,7 +291,7 @@ router.get("/my", authMiddleware, async (req, res) => {
       [user_id]
     );
 
-    res.json({ properties: result.rows });
+    res.json({ properties: result.rows.map(normalizePropertyRow) });
   } catch (error) {
     console.error("GET_MY_PROPERTIES ERROR:", error);
     res.status(500).json({ error: error.message });
@@ -269,7 +311,7 @@ router.get("/admin/all", authMiddleware, ensureAdmin, async (_, res) => {
        ORDER BY p.created_at DESC NULLS LAST, p.property_id DESC`
     );
 
-    return res.json({ properties: result.rows });
+    return res.json({ properties: result.rows.map(normalizePropertyRow) });
   } catch (error) {
     console.error("ADMIN_GET_PROPERTIES ERROR:", error);
     return res.status(500).json({ error: error.message });
@@ -299,7 +341,7 @@ router.get("/admin/recent", authMiddleware, ensureAdmin, async (req, res) => {
       [limit]
     );
 
-    return res.json({ properties: result.rows });
+    return res.json({ properties: result.rows.map(normalizePropertyRow) });
   } catch (error) {
     console.error("ADMIN_GET_RECENT_PROPERTIES ERROR:", error);
     return res.status(500).json({ error: error.message });

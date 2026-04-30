@@ -5,6 +5,7 @@ import PropertyGrid from "../components/explore/PropertyGrid";
 import ShowMoreButton from "../components/explore/ShowMoreButton";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
+import { getPropertyImage } from "../utils/propertyImage";
 
 const ITEMS_PER_PAGE = 9;
 
@@ -66,9 +67,7 @@ const ExplorePage = () => {
         title: p.title,
         price: Number(p.price),
         location: `${p.locality}, ${p.city}`,
-        image: Array.isArray(p.images) && p.images.length > 0 
-          ? p.images[0] 
-          : "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80",
+        image: getPropertyImage(p),
         listingType: (p.purpose || "").toLowerCase().includes("rent") ? "rent" : "sale",
       }));
 
@@ -86,7 +85,7 @@ const ExplorePage = () => {
     fetchFavoriteIds();
   }, []);
 
-  const handleToggleFavorite = async (propertyId, isLiked) => {
+  const handleToggleFavorite = async (propertyId) => {
     const token = localStorage.getItem("token");
     if (!token) {
       alert("Please login to save favorites.");

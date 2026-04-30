@@ -3,15 +3,59 @@ import { useNavigate } from "react-router-dom";
 import PropertyBadge from "./PropertyBadge";
 import { Heart, MapPin, Eye } from "lucide-react";
 
+const fallbackImage = "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80";
+
+const resolveImageSrc = (imageValue) => {
+  if (!imageValue) return fallbackImage;
+
+  if (Array.isArray(imageValue)) {
+    return resolveImageSrc(imageValue[0]);
+  }
+
+  if (typeof imageValue === "string") {
+    const trimmedValue = imageValue.trim();
+
+    if (!trimmedValue) return fallbackImage;
+
+    if (trimmedValue.startsWith("[") || trimmedValue.startsWith("{")) {
+      try {
+        return resolveImageSrc(JSON.parse(trimmedValue));
+      } catch {
+        return fallbackImage;
+      }
+    }
+
+    if (
+      trimmedValue.startsWith("http://") ||
+      trimmedValue.startsWith("https://") ||
+      trimmedValue.startsWith("data:")
+    ) {
+      return trimmedValue;
+    }
+
+    if (trimmedValue.startsWith("/uploads/properties/")) {
+      return `http://localhost:5000${trimmedValue}`;
+    }
+
+    if (trimmedValue.startsWith("/")) {
+      return `http://localhost:5000/uploads/properties/${trimmedValue.slice(1)}`;
+    }
+
+    return `http://localhost:5000/uploads/properties/${trimmedValue}`;
+  }
+
+  return fallbackImage;
+};
+
 const PropertyCard = ({ property, isFavorited = false, onToggleFavorite }) => {
   const [liked, setLiked] = useState(isFavorited);
   const navigate = useNavigate();
+  const cardImage = resolveImageSrc(property?.image || property?.images);
   const { 
     id, 
     title = "Untitled Property", 
     price = 0, 
     location = "Address Not Available", 
-    image = "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80", 
     listingType = "sale" 
   } = property || {};
 
@@ -31,7 +75,14 @@ const PropertyCard = ({ property, isFavorited = false, onToggleFavorite }) => {
   return (
     <div className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-150 flex flex-col">
       <div className="relative">
-        <img src={image} alt={title} className="w-full h-48 object-cover" />
+        <img
+          src={cardImage}
+          alt={title}
+          className="w-full h-48 object-cover"
+          onError={(event) => {
+            event.currentTarget.src = fallbackImage;
+          }}
+        />
         <div className="absolute top-3 left-3">
           <PropertyBadge type={listingType} />
         </div>

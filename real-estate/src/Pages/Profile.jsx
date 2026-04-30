@@ -4,6 +4,7 @@ import ProfileBanner from "../components/profile/ProfileBanner";
 import MyProperties from "../components/profile/MyProperties";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
+import { getPropertyImage } from "../utils/propertyImage";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -72,12 +73,7 @@ const Profile = () => {
               currency: "INR",
               maximumFractionDigits: 0,
             }),
-            image:
-              Array.isArray(property.images) && property.images.length > 0
-                ? property.images[0]
-                : typeof property.images === "string"
-                  ? property.images
-                  : "",
+            image: getPropertyImage(property),
             images: property.images,
             status: "Active",
             raw: property,

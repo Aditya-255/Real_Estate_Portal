@@ -3,6 +3,20 @@ import logo from "./logos/Logo.jpg";
 import { Link, useNavigate } from 'react-router-dom';
 import ProfileMenu from './ProfileMenu'; // adjust path as needed
 
+const buildFallbackAvatar = (name = "User") => {
+  const seed = encodeURIComponent(name || "User");
+  return `https://api.dicebear.com/7.x/initials/svg?seed=${seed}&backgroundColor=10ac84,2ec4a9&fontFamily=Arial`;
+};
+
+const getAvatarUrl = (user) => {
+  if (user?.avatar && typeof user.avatar === "string" && user.avatar.trim()) {
+    return user.avatar.trim();
+  }
+
+  const displayName = user?.full_name || user?.name || "User";
+  return buildFallbackAvatar(displayName);
+};
+
 const Navbar = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState(() => {
@@ -28,8 +42,43 @@ useEffect(() => {
 
     syncAuthState();
 
+    const refreshUserFromServer = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) return;
+
+      try {
+        const response = await fetch("http://localhost:5000/api/auth/me", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const latestUser = data?.user;
+
+        if (!latestUser) return;
+
+        const normalizedUser = {
+          ...latestUser,
+          full_name: latestUser.full_name || latestUser.name || "User",
+          avatar: latestUser.avatar || "",
+        };
+
+        localStorage.setItem("user", JSON.stringify(normalizedUser));
+        window.dispatchEvent(new Event("user-updated"));
+        setCurrentUser(normalizedUser);
+      } catch {
+        // Keep using cached localStorage data if request fails.
+      }
+    };
+
     window.addEventListener("storage", syncAuthState);
     window.addEventListener("user-updated", syncAuthState);
+
+    refreshUserFromServer();
 
     return () => {
       window.removeEventListener("storage", syncAuthState);
@@ -61,7 +110,7 @@ useEffect(() => {
     navigate('/');
   };
 
-  const avatarUrl = currentUser?.avatar || "https://i.pravatar.cc/40";
+  const avatarUrl = getAvatarUrl(currentUser);
 
   return (
     <div>
@@ -120,7 +169,7 @@ useEffect(() => {
                   src={avatarUrl}
                   alt="profile"
                   onError={(e) => {
-                    e.currentTarget.src = "https://i.pravatar.cc/40";
+                    e.currentTarget.src = buildFallbackAvatar(currentUser?.full_name || currentUser?.name || "User");
                   }}
                   onClick={() => setShowMenu((prev) => !prev)}
                   className="w-9 h-9 rounded-full cursor-pointer hover:ring-2 hover:ring-teal-500 transition"

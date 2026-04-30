@@ -6,17 +6,40 @@ const backendBaseUrl = "http://localhost:5000";
 const resolveImageSrc = (imageValue) => {
   if (!imageValue) return fallbackImage;
 
-  if (
-    typeof imageValue === "string" &&
-    (imageValue.startsWith("http://") ||
-      imageValue.startsWith("https://") ||
-      imageValue.startsWith("data:"))
-  ) {
-    return imageValue;
+  if (Array.isArray(imageValue)) {
+    return resolveImageSrc(imageValue[0]);
   }
 
   if (typeof imageValue === "string") {
-    return `${backendBaseUrl}${imageValue.startsWith("/") ? imageValue : `/${imageValue}`}`;
+    const trimmedValue = imageValue.trim();
+
+    if (!trimmedValue) return fallbackImage;
+
+    if (trimmedValue.startsWith("[") || trimmedValue.startsWith("{")) {
+      try {
+        return resolveImageSrc(JSON.parse(trimmedValue));
+      } catch {
+        return fallbackImage;
+      }
+    }
+
+    if (
+      trimmedValue.startsWith("http://") ||
+      trimmedValue.startsWith("https://") ||
+      trimmedValue.startsWith("data:")
+    ) {
+      return trimmedValue;
+    }
+
+    if (trimmedValue.startsWith("/uploads/properties/")) {
+      return `${backendBaseUrl}${trimmedValue}`;
+    }
+
+    if (trimmedValue.startsWith("/")) {
+      return `${backendBaseUrl}/uploads/properties/${trimmedValue.slice(1)}`;
+    }
+
+    return `${backendBaseUrl}/uploads/properties/${trimmedValue}`;
   }
 
   return fallbackImage;
