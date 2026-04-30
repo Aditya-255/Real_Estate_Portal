@@ -28,19 +28,35 @@ const createTransporter = () => {
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
 
+  console.log("🔍 SMTP CONFIG CHECK:", {
+    host: host ? "✓ configured" : "✗ missing",
+    port,
+    secure,
+    user: user ? `✓ ${user}` : "✗ missing",
+    pass: pass ? "✓ configured" : "✗ missing"
+  });
+
   if (!host || !user || !pass) {
+    console.warn("⚠️ SMTP NOT FULLY CONFIGURED - Missing required fields");
     return null;
   }
 
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure,
-    auth: {
-      user,
-      pass,
-    },
-  });
+  try {
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure,
+      auth: {
+        user,
+        pass,
+      },
+    });
+    console.log("✅ TRANSPORTER CREATED SUCCESSFULLY");
+    return transporter;
+  } catch (err) {
+    console.error("❌ FAILED TO CREATE TRANSPORTER:", err.message);
+    return null;
+  }
 };
 
 const isValidEmail = (value) =>
@@ -50,6 +66,12 @@ router.post("/contact", async (req, res) => {
   try {
     const { firstName, lastName, email, phone, subject, message } = req.body;
 
+    // Validate required fields
+    if (!firstName || !lastName || !email || !subject || !message) {
+      return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    // Save to database
     const result = await pool.query(
       "INSERT INTO contacts (first_name, last_name, email, phone, subject, message) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *",
       [firstName, lastName, email, phone, subject, message]
@@ -57,10 +79,101 @@ router.post("/contact", async (req, res) => {
 
     console.log("✅ CONTACT INSERTED:", result.rows);
 
-    res.json({ message: "Saved successfully" });
+    // Send email to admin
+    const transporter = createTransporter();
+    if (transporter) {
+      const fromAddress = process.env.EMAIL_FROM || process.env.SMTP_FROM || process.env.SMTP_USER;
+      const adminEmail = process.env.SMTP_USER;
+
+      const htmlBody = `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f2937;">
+          <h2 style="color: #10AC84;">New Contact Form Submission</h2>
+          <hr style="border: none; border-top: 2px solid #10AC84; margin: 20px 0;">
+          
+          <h3>Contact Details:</h3>
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr style="background-color: #f3f4f6;">
+              <td style="padding: 10px; border: 1px solid #e5e7eb; font-weight: bold;">Name:</td>
+              <td style="padding: 10px; border: 1px solid #e5e7eb;">${escapeHtml(firstName)} ${escapeHtml(lastName)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border: 1px solid #e5e7eb; font-weight: bold;">Email:</td>
+              <td style="padding: 10px; border: 1px solid #e5e7eb;"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td>
+            </tr>
+            <tr style="background-color: #f3f4f6;">
+              <td style="padding: 10px; border: 1px solid #e5e7eb; font-weight: bold;">Phone:</td>
+              <td style="padding: 10px; border: 1px solid #e5e7eb;">${escapeHtml(phone || "Not provided")}</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border: 1px solid #e5e7eb; font-weight: bold;">Subject:</td>
+              <td style="padding: 10px; border: 1px solid #e5e7eb;">${escapeHtml(subject)}</td>
+            </tr>
+          </table>
+
+          <h3 style="margin-top: 20px;">Message:</h3>
+          <div style="background-color: #f9fafb; padding: 16px; border-left: 4px solid #10AC84; border-radius: 4px;">
+            <p style="margin: 0; white-space: pre-wrap;">${escapeHtml(message)}</p>
+          </div>
+
+          <hr style="border: none; border-top: 2px solid #e5e7eb; margin: 20px 0;">
+          <p style="font-size: 12px; color: #6b7280;">
+            This is an automated message from your Real Estate Portal contact form.
+          </p>
+        </div>
+      `;
+
+      const textBody = `
+New Contact Form Submission
+
+Contact Details:
+Name: ${firstName} ${lastName}
+Email: ${email}
+Phone: ${phone || "Not provided"}
+Subject: ${subject}
+
+Message:
+${message}
+
+---
+This is an automated message from your Real Estate Portal contact form.
+      `;
+
+      try {
+        console.log("📧 ATTEMPTING TO SEND EMAIL...");
+        console.log("   From:", fromAddress);
+        console.log("   To:", adminEmail);
+        console.log("   Subject:", `[Contact Form] ${subject}`);
+
+        const info = await transporter.sendMail({
+          from: fromAddress,
+          to: adminEmail,
+          replyTo: email,
+          subject: `[Contact Form] ${subject}`,
+          text: textBody,
+          html: htmlBody,
+        });
+
+        console.log("✅ EMAIL SENT SUCCESSFULLY!");
+        console.log("   Message ID:", info.messageId);
+        console.log("   Response:", info.response);
+      } catch (emailErr) {
+        console.error("❌ EMAIL SENDING FAILED!");
+        console.error("   Error Code:", emailErr.code);
+        console.error("   Error Message:", emailErr.message);
+        console.error("   Full Error:", JSON.stringify(emailErr, null, 2));
+        // Don't fail the API if email fails - data is already saved
+      }
+    } else {
+      console.warn("⚠️ SMTP NOT CONFIGURED - Email not sent");
+    }
+
+    res.json({ 
+      message: "Thank you! Your message has been received. We'll get back to you soon.",
+      data: result.rows[0]
+    });
 
   } catch (err) {
-    console.error(err);
+    console.error("CONTACT ERROR:", err);
     res.status(500).json({ message: "Server error" });
   }
 });

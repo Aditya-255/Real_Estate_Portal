@@ -84,7 +84,7 @@ const ContactForm = () => {
 
     console.log("Response:", data);
 
-    alert("Message saved in database!");
+    alert("✅ Message sent successfully! We'll get back to you soon.");
 
     // ✅ CLEAR FORM
     setForm({
