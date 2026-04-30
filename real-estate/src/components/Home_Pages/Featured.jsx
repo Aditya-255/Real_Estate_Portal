@@ -1,14 +1,40 @@
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { PROPERTIES_DATA } from "../../data/propertiesData";
 import PropertyCard from "../explore/PropertyCard";
 
-
-const FEATURED_COUNT = 3;
-
 export default function Featured() {
+  const [featuredProperties, setFeaturedProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const featuredProperties = PROPERTIES_DATA.slice(0, FEATURED_COUNT);
+
+  useEffect(() => {
+    const fetchFeatured = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/property?limit=3");
+        if (!response.ok) throw new Error("Failed to fetch");
+        const data = await response.json();
+        
+        const mapped = (data.properties || []).map((p) => ({
+          id: p.property_id,
+          title: p.title,
+          price: Number(p.price),
+          location: `${p.locality}, ${p.city}`,
+          image: Array.isArray(p.images) && p.images.length > 0 
+            ? p.images[0] 
+            : "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80",
+          listingType: (p.purpose || "").toLowerCase().includes("rent") ? "rent" : "sale",
+        }));
+        
+        setFeaturedProperties(mapped);
+      } catch (err) {
+        console.error("Error fetching featured properties:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchFeatured();
+  }, []);
 
   return (
     <section className="bg-white py-16 px-6">
@@ -23,16 +49,26 @@ export default function Featured() {
             Featured Properties
           </h2>
           <p className="text-gray-500 text-sm font-[Poppins]">
-            Discover our hand-picked selection of premium properties
+            Our latest and most recently added premium listings
           </p>
         </div>
 
-        {/* Cards Grid — first 3 from PROPERTIES_DATA */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-          {featuredProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
-          ))}
-        </div>
+        {/* Cards Grid — recently added properties */}
+        {loading ? (
+          <div className="flex justify-center items-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#10AC84]"></div>
+          </div>
+        ) : featuredProperties.length === 0 ? (
+          <div className="text-center py-20 text-gray-400 font-[Poppins]">
+            No properties found.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            {featuredProperties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
+        )}
 
         {/* View All Button */}
         <div className="flex justify-center">

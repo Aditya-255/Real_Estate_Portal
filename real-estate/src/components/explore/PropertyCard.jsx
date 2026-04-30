@@ -1,12 +1,32 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PropertyBadge from "./PropertyBadge";
 import { Heart, MapPin, Eye } from "lucide-react";
 
-const PropertyCard = ({ property }) => {
-  const [liked, setLiked] = useState(false);
+const PropertyCard = ({ property, isFavorited = false, onToggleFavorite }) => {
+  const [liked, setLiked] = useState(isFavorited);
   const navigate = useNavigate();
-  const { id, title, price, location, image, listingType } = property;
+  const { 
+    id, 
+    title = "Untitled Property", 
+    price = 0, 
+    location = "Address Not Available", 
+    image = "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80", 
+    listingType = "sale" 
+  } = property || {};
+
+  useEffect(() => {
+    setLiked(isFavorited);
+  }, [isFavorited]);
+
+  const handleLikeClick = (e) => {
+    e.stopPropagation();
+    const newLiked = !liked;
+    setLiked(newLiked);
+    if (onToggleFavorite) {
+      onToggleFavorite(id, newLiked);
+    }
+  };
 
   return (
     <div className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-150 flex flex-col">
@@ -16,7 +36,7 @@ const PropertyCard = ({ property }) => {
           <PropertyBadge type={listingType} />
         </div>
         <button
-          onClick={() => setLiked(!liked)}
+          onClick={handleLikeClick}
           className="absolute top-3 right-3 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform duration-200"
         >
           <Heart
