@@ -23,6 +23,13 @@ const ContactOwner = ({ owner, property }) => {
   const propertyTitle = property?.title || "Property inquiry";
   const propertyLocation = property?.locality || property?.city || "";
   const propertyId = property?.property_id || property?.id || "";
+  const ownerInitials = (o.name || "O")
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
   useEffect(() => {
     const loadUser = async () => {
@@ -150,44 +157,40 @@ const ContactOwner = ({ owner, property }) => {
         <h2 className="text-sm font-bold text-gray-800 font-[Poppins]">Contact Owner</h2>
       </div>
 
-      {/* Logged-in User */}
+      {/* Property Owner */}
       <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 mb-4">
         <div className="w-12 h-12 rounded-full flex items-center justify-center bg-white border-2 border-[#10AC84]/20 overflow-hidden">
-          {loadingUser ? (
-            <span className="text-xs text-gray-400 font-[Poppins]">...</span>
-          ) : senderName ? (
-            <span className="text-sm font-semibold text-[#10AC84] font-[Poppins]">
-              {senderName
-                .split(" ")
-                .filter(Boolean)
-                .map((part) => part[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase()}
-            </span>
+          {o.avatar ? (
+            <img src={o.avatar} alt={o.name || "Property owner"} className="w-full h-full object-cover" />
           ) : (
-            <span className="text-xs text-gray-400 font-[Poppins]">U</span>
+            <span className="text-sm font-semibold text-[#10AC84] font-[Poppins]">
+              {ownerInitials || "O"}
+            </span>
           )}
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-gray-800 font-[Poppins] truncate">
-            {senderName || "Logged-in user"}
+            {o.name || "Property owner"}
           </p>
           <div className="flex items-center gap-1 mt-0.5 min-w-0">
             <Mail size={11} className="text-gray-400 shrink-0" />
             <span className="text-xs text-gray-400 font-[Poppins] truncate">
-              {senderEmail || "No email available"}
+              {o.email || "No email available"}
             </span>
           </div>
           <div className="flex items-center gap-1 mt-0.5 min-w-0">
             <Phone size={11} className="text-gray-400 shrink-0" />
             <span className="text-xs text-gray-400 font-[Poppins] truncate">
-              {senderPhone || "No phone available"}
+              {o.phone || "No phone available"}
             </span>
           </div>
+          {propertyTitle ? (
+            <p className="text-xs text-gray-400 font-[Poppins] mt-1 truncate">
+              {propertyTitle}
+            </p>
+          ) : null}
         </div>
       </div>
-      
 
       <div className="mb-3">
         <label className="block text-xs font-semibold text-gray-600 font-[Poppins] mb-1.5">
