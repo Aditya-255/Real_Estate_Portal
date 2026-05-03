@@ -301,5 +301,31 @@ router.post("/contact/owner", async (req, res) => {
     return res.status(500).json({ message: `Failed to send email: ${err.message}` });
   }
 });
+const ensureAdmin = (req, res, next) => {
+  const requesterRole = String(req.user?.role || "user").trim().toLowerCase();
+  if (requesterRole !== "admin") {
+    return res.status(403).json({ message: "Admin access required" });
+  }
+  return next();
+};
+
+router.get("/contact/admin", require("../middleware/authMiddleware"), ensureAdmin, async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM contacts ORDER BY id DESC");
+    res.json({ contacts: result.rows });
+  } catch (err) {
+    if (err.code === '42703') { // column "id" does not exist, use fallback
+      try {
+        const fallbackResult = await pool.query("SELECT * FROM contacts");
+        return res.json({ contacts: fallbackResult.rows });
+      } catch(fallbackErr) {
+        console.error("GET_CONTACTS FALLBACK ERROR:", fallbackErr);
+        return res.status(500).json({ message: "Server error" });
+      }
+    }
+    console.error("GET_CONTACTS ERROR:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
 module.exports = router;

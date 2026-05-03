@@ -10,7 +10,8 @@ import Profile from '../Pages/Profile'
 import AdminDashboard from '../Pages/admin/AdminDashboard'
 import PropertiesPage from '../Pages/admin/PropertiesPage'
 import UsersPage from '../Pages/admin/UserPage'
-import Favourite from '../Pages/favourite'
+import ContactMessagesPage from '../Pages/admin/ContactMessagesPage'
+import Favourite from '../Pages/Favourite'
 import PropertyDetailPage from '../Pages/PropertyDetailPage'
 import LoginPage from '../Pages/LoginPage'
 import SignUpPage from '../Pages/SignUpPage'
@@ -144,6 +145,7 @@ const Approutes = () => {
       <Route path='/admin-dashboard' element={<AdminRoute><AdminDashboard/></AdminRoute>}></Route>
       <Route path='/property-page' element={<AdminRoute><PropertiesPage/></AdminRoute>}></Route>
       <Route path='/user-page' element={<AdminRoute><UsersPage/></AdminRoute>}></Route>
+      <Route path='/contact-messages' element={<AdminRoute><ContactMessagesPage/></AdminRoute>}></Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

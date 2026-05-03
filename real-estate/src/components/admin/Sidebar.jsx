@@ -1,9 +1,10 @@
-import { LayoutDashboard, Users, Building2, LogOut, Home } from "lucide-react";
+import { LayoutDashboard, Users, Building2, LogOut, Home, Mail } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 const navItems = [
   { icon: <LayoutDashboard size={18} />, label: "Dashboard", key: "/admin-dashboard" },
   { icon: <Users size={18} />, label: "Users", key: "/user-page" },
   { icon: <Building2 size={18} />, label: "Properties", key: "/property-page" },
+  { icon: <Mail size={18} />, label: "Messages", key: "/contact-messages" },
 ];
 
 const Sidebar = ({ activePage}) => {
