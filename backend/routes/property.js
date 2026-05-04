@@ -28,6 +28,9 @@ ensurePropertyVisibilityColumn.catch((err) => {
 const uploadsDir = path.join(__dirname, "..", "uploads", "properties");
 fs.mkdirSync(uploadsDir, { recursive: true });
 
+const fileExistsInUploads = (fileName) =>
+  Boolean(fileName) && fs.existsSync(path.join(uploadsDir, fileName));
+
 const storage = multer.diskStorage({
   destination: (_, __, callback) => callback(null, uploadsDir),
   filename: (_, file, callback) => {
@@ -69,18 +72,33 @@ const resolvePublicImagePath = (value) => {
     trimmedValue.startsWith("https://") ||
     trimmedValue.startsWith("data:")
   ) {
+    try {
+      const parsedUrl = new URL(trimmedValue);
+
+      if (parsedUrl.pathname.startsWith("/uploads/properties/")) {
+        const fileName = parsedUrl.pathname.slice("/uploads/properties/".length);
+        return fileExistsInUploads(fileName) ? trimmedValue : null;
+      }
+    } catch {
+      return trimmedValue;
+    }
+
     return trimmedValue;
   }
 
   if (trimmedValue.startsWith("/uploads/properties/")) {
-    return trimmedValue;
+    const fileName = trimmedValue.slice("/uploads/properties/".length);
+    return fileExistsInUploads(fileName) ? trimmedValue : null;
   }
 
   if (trimmedValue.startsWith("/")) {
-    return `/uploads/properties/${trimmedValue.slice(1)}`;
+    const fileName = trimmedValue.slice(1);
+    return fileExistsInUploads(fileName) ? `/uploads/properties/${fileName}` : null;
   }
 
-  return `/uploads/properties/${trimmedValue}`;
+  return fileExistsInUploads(trimmedValue)
+    ? `/uploads/properties/${trimmedValue}`
+    : null;
 };
 
 const resolveImages = (req) => {

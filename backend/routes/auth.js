@@ -3,6 +3,7 @@ const router = express.Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const pool = require("../db/db");
+const nodemailer = require("nodemailer");
 
 const ensureUserProfileColumns = pool.query(`
   ALTER TABLE users
@@ -497,6 +498,224 @@ router.put("/me", require("../middleware/authMiddleware"), async (req, res) => {
     });
   } catch (err) {
     console.error(err);
+    return res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Helper function to create email transporter
+const createTransporter = () => {
+  const host = process.env.SMTP_HOST;
+  const port = Number(process.env.SMTP_PORT || 587);
+  const secure = String(process.env.SMTP_SECURE || "false").toLowerCase() === "true" || port === 465;
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+
+  if (!host || !user || !pass) {
+    console.warn("⚠️ SMTP NOT FULLY CONFIGURED");
+    return null;
+  }
+
+  try {
+    return nodemailer.createTransport({
+      host,
+      port,
+      secure,
+      auth: { user, pass },
+    });
+  } catch (err) {
+    console.error("❌ FAILED TO CREATE TRANSPORTER:", err.message);
+    return null;
+  }
+};
+
+// Helper function to generate OTP
+const generateOTP = () => {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+};
+
+// Initialize OTP table if it doesn't exist
+pool.query(`
+  CREATE TABLE IF NOT EXISTS password_reset_otps (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    otp VARCHAR(6) NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW(),
+    expires_at TIMESTAMP DEFAULT NOW() + INTERVAL '15 minutes',
+    is_used BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+  );
+`).catch(err => console.error("Error creating OTP table:", err));
+
+// FORGOT PASSWORD - Send OTP via Email
+router.post("/forgot-password", async (req, res) => {
+  try {
+    const { email } = req.body;
+    const normalizedEmail = (email || "").toLowerCase().trim();
+
+    if (!normalizedEmail) {
+      return res.status(400).json({ message: "Email is required" });
+    }
+
+    // Check if user exists
+    const userResult = await pool.query(
+      "SELECT user_id, full_name, email FROM users WHERE email = $1",
+      [normalizedEmail]
+    );
+
+    if (userResult.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const user = userResult.rows[0];
+    const otp = generateOTP();
+
+    // Save OTP to database
+    await pool.query(
+      "INSERT INTO password_reset_otps (user_id, otp) VALUES ($1, $2)",
+      [user.user_id, otp]
+    );
+
+    // Send email with OTP
+    const transporter = createTransporter();
+    if (!transporter) {
+      console.warn("⚠️ Email not sent - SMTP not configured. OTP: " + otp);
+      return res.status(500).json({ message: "Email service not available" });
+    }
+
+    const htmlBody = `
+      <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f2937;">
+        <h2 style="color: #10AC84;">Password Reset Request</h2>
+        <hr style="border: none; border-top: 2px solid #10AC84; margin: 20px 0;">
+        
+        <p>Hello ${user.full_name},</p>
+        <p>We received a request to reset your password. Use the OTP below to proceed:</p>
+        
+        <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
+          <h1 style="color: #10AC84; letter-spacing: 2px; margin: 0;">${otp}</h1>
+        </div>
+        
+        <p><strong>This OTP will expire in 15 minutes.</strong></p>
+        <p>If you didn't request this, please ignore this email.</p>
+        
+        <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;">
+        <p style="color: #6b7280; font-size: 12px;">Real Estate Portal Team</p>
+      </div>
+    `;
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_FROM || process.env.SMTP_USER,
+      to: user.email,
+      subject: "Password Reset OTP - Real Estate Portal",
+      html: htmlBody,
+    });
+
+    console.log(`✅ OTP sent to ${user.email}`);
+    return res.json({ message: "OTP sent to your email" });
+  } catch (err) {
+    console.error("FORGOT_PASSWORD ERROR:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
+});
+
+// VERIFY OTP
+router.post("/verify-otp", async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    const normalizedEmail = (email || "").toLowerCase().trim();
+
+    if (!normalizedEmail || !otp) {
+      return res.status(400).json({ message: "Email and OTP are required" });
+    }
+
+    // Find user
+    const userResult = await pool.query(
+      "SELECT user_id FROM users WHERE email = $1",
+      [normalizedEmail]
+    );
+
+    if (userResult.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const user = userResult.rows[0];
+
+    // Check OTP validity
+    const otpResult = await pool.query(
+      `SELECT * FROM password_reset_otps 
+       WHERE user_id = $1 AND otp = $2 AND is_used = FALSE AND expires_at > NOW()
+       ORDER BY created_at DESC LIMIT 1`,
+      [user.user_id, otp.toString()]
+    );
+
+    if (otpResult.rows.length === 0) {
+      return res.status(400).json({ message: "Invalid or expired OTP" });
+    }
+
+    // Mark OTP as used
+    await pool.query(
+      "UPDATE password_reset_otps SET is_used = TRUE WHERE id = $1",
+      [otpResult.rows[0].id]
+    );
+
+    // Generate a temporary reset token (valid for 30 minutes)
+    const resetToken = jwt.sign(
+      { user_id: user.user_id, type: "password_reset" },
+      process.env.JWT_SECRET,
+      { expiresIn: "30m" }
+    );
+
+    return res.json({ message: "OTP verified", resetToken });
+  } catch (err) {
+    console.error("VERIFY_OTP ERROR:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
+});
+
+// RESET PASSWORD
+router.post("/reset-password", async (req, res) => {
+  try {
+    const { resetToken, newPassword, confirmPassword } = req.body;
+
+    if (!resetToken || !newPassword || !confirmPassword) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters" });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match" });
+    }
+
+    // Verify token
+    let decoded;
+    try {
+      decoded = jwt.verify(resetToken, process.env.JWT_SECRET);
+    } catch {
+      return res.status(400).json({ message: "Invalid or expired reset token" });
+    }
+
+    if (decoded.type !== "password_reset") {
+      return res.status(400).json({ message: "Invalid token type" });
+    }
+
+    // Hash new password
+    const password_hash = await bcrypt.hash(newPassword, 10);
+
+    // Update password in database
+    const result = await pool.query(
+      "UPDATE users SET password_hash = $1, updated_at = NOW() WHERE user_id = $2 RETURNING user_id, email",
+      [password_hash, decoded.user_id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.json({ message: "Password reset successfully" });
+  } catch (err) {
+    console.error("RESET_PASSWORD ERROR:", err);
     return res.status(500).json({ message: "Server error" });
   }
 });
